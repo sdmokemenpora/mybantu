@@ -62,3 +62,10 @@
   - `app/Http/Controllers/HomeController.php`: Memprioritaskan worker `sudah terverifikasi` di urutan pertama dan mengirim `$stats` nyata dari database (`active_workers`, `verified_workers`, `provinces_count`, `review_count`, `avg_rating`).
   - `resources/views/home.blade.php` & `resources/views/layouts/app.blade.php`: Menghapus fallback `'5.0'` (diganti `Mitra Baru` bila 0 ulasan), menghapus 4 kartu stats redundant, widget palsu, emoji OS, `animate-pulse`/`animate-ping`, gradient klise, duplikasi harga kartu worker, menaikkan katalog worker ke posisi #2, dan mengubah blok Rekber menjadi light editorial section.
 - **Verifikasi:** `php -l app/Http/Controllers/HomeController.php`, `php artisan view:clear`, HTTP `GET /` (`200`), PHPUnit test, dan verifikasi visual screenshot desktop & mobile.
+
+## [2026-11-30] Sinkronisasi Update UI/UX & Migrasi Baru dari Fork `12250142-rayhan/mybantu`
+- **Gejala:** Repo fork `12250142-rayhan/mybantu` memiliki branch baru `update-ui-mybantu` (`629cc0e Update New skin UI/UX MyBantu`) berupa orphan commit (*no merge base*) berisi perombakan penuh UI/UX, aset gambar baru (`public/images/*`), `laravel/boost`, serta 3 migrasi baru (`2026_11_29_000001..000003`).
+- **Bukti Eksplisit:**
+  - `git diff --stat origin/main rayhan/update-ui-mybantu`: 45 file berubah, tetap mempertahankan `BruteForceMonitor` pada `AuthController.php` & `AdminAuthController.php` serta seluruh stack `docker/wazuh/`.
+  - 3 migrasi baru: `add_kecamatan_to_workers_table`, `add_tipe_pekerjaan_to_price_worker_table`, `add_id_transaksi_to_ratings_table`.
+- **Perbaikan / Integrasi:** Menerapkan 45 file dari `rayhan/update-ui-mybantu` ke branch `main` lokal sambil mempertahankan `knowledge-base/`, `.agents/rules/knowledge-base-and-evidence.md`, dan blok `<mybantu-knowledge-base-rules>` pada `AGENTS.md` & `CLAUDE.md`, lalu menjalankan `composer install`, `php artisan migrate --force`, dan verifikasi test.

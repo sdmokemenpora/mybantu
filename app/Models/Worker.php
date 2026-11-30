@@ -22,6 +22,7 @@ class Worker extends Authenticatable
         'birth_date',
         'provinsi',
         'kabupaten',
+        'kecamatan',
         'alamat_lengkap',
         'foto_path',
         'ktp_path',

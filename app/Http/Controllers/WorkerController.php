@@ -9,19 +9,450 @@ use App\Models\Rating;
 use App\Models\Province;
 use App\Models\Regency;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class WorkerController extends Controller
 {
+    private static ?bool $hasKecamatanColumnCache = null;
+
+    public static function hasKecamatanColumn(): bool
+    {
+        if (self::$hasKecamatanColumnCache !== null) {
+            return self::$hasKecamatanColumnCache;
+        }
+        try {
+            self::$hasKecamatanColumnCache = Schema::hasColumn('workers', 'kecamatan');
+        } catch (\Throwable $e) {
+            self::$hasKecamatanColumnCache = false;
+        }
+        return self::$hasKecamatanColumnCache;
+    }
+
+    /**
+     * Pembagian wilayah administratif resmi Jabodetabek 3 tingkat:
+     * Area Utama (5) -> Kota/Kabupaten -> Kecamatan Pemukiman Utama yang nyata.
+     */
+    public static function jabodetabekAreas(): array
+    {
+        return [
+            'Jakarta' => [
+                'label' => 'Jakarta',
+                'slug' => 'jakarta',
+                'provinces' => ['DKI Jakarta'],
+                'direct_kecamatan' => null,
+                'subregions' => [
+                    'Jakarta Pusat' => [
+                        'label' => 'Jakarta Pusat',
+                        'matches' => ['Jakarta Pusat', 'Kota Jakarta Pusat', 'Kota Administrasi Jakarta Pusat'],
+                        'kecamatans' => [
+                            'Menteng', 'Tanah Abang', 'Gambir', 'Cempaka Putih',
+                            'Kemayoran', 'Senen', 'Johar Baru', 'Sawah Besar',
+                        ],
+                    ],
+                    'Jakarta Barat' => [
+                        'label' => 'Jakarta Barat',
+                        'matches' => ['Jakarta Barat', 'Kota Jakarta Barat', 'Kota Administrasi Jakarta Barat'],
+                        'kecamatans' => [
+                            'Kembangan', 'Kebon Jeruk', 'Palmerah', 'Grogol Petamburan',
+                            'Cengkareng', 'Kalideres', 'Tambora', 'Taman Sari',
+                        ],
+                    ],
+                    'Jakarta Timur' => [
+                        'label' => 'Jakarta Timur',
+                        'matches' => ['Jakarta Timur', 'Kota Jakarta Timur', 'Kota Administrasi Jakarta Timur'],
+                        'kecamatans' => [
+                            'Duren Sawit', 'Jatinegara', 'Kramat Jati', 'Makasar',
+                            'Cipayung', 'Ciracas', 'Pasar Rebo', 'Matraman', 'Pulo Gadung', 'Cakung',
+                        ],
+                    ],
+                    'Jakarta Selatan' => [
+                        'label' => 'Jakarta Selatan',
+                        'matches' => ['Jakarta Selatan', 'Kota Jakarta Selatan', 'Kota Administrasi Jakarta Selatan'],
+                        'kecamatans' => [
+                            'Kebayoran Baru', 'Kebayoran Lama', 'Cilandak', 'Pesanggrahan',
+                            'Pasar Minggu', 'Jagakarsa', 'Mampang Prapatan', 'Pancoran', 'Tebet', 'Setiabudi',
+                        ],
+                    ],
+                    'Jakarta Utara' => [
+                        'label' => 'Jakarta Utara',
+                        'matches' => ['Jakarta Utara', 'Kota Jakarta Utara', 'Kota Administrasi Jakarta Utara'],
+                        'kecamatans' => [
+                            'Kelapa Gading', 'Penjaringan', 'Pademangan',
+                            'Tanjung Priok', 'Koja', 'Cilincing',
+                        ],
+                    ],
+                    'Kepulauan Seribu' => [
+                        'label' => 'Kepulauan Seribu',
+                        'matches' => ['Kepulauan Seribu', 'Kabupaten Kepulauan Seribu', 'Kab. Kepulauan Seribu'],
+                        'kecamatans' => [
+                            'Kepulauan Seribu Utara', 'Kepulauan Seribu Selatan',
+                        ],
+                    ],
+                ],
+            ],
+            'Bogor' => [
+                'label' => 'Bogor',
+                'slug' => 'bogor',
+                'provinces' => ['Jawa Barat'],
+                'direct_kecamatan' => null,
+                'subregions' => [
+                    'Kota Bogor' => [
+                        'label' => 'Kota Bogor',
+                        'matches' => ['Kota Bogor'],
+                        'kecamatans' => [
+                            'Bogor Tengah', 'Bogor Utara', 'Bogor Selatan',
+                            'Bogor Timur', 'Bogor Barat', 'Tanah Sareal',
+                        ],
+                    ],
+                    'Kabupaten Bogor' => [
+                        'label' => 'Kabupaten Bogor',
+                        'matches' => ['Kabupaten Bogor', 'Kab. Bogor', 'Bogor'],
+                        'kecamatans' => [
+                            'Cibinong', 'Gunung Putri', 'Cileungsi', 'Bojonggede',
+                            'Babakan Madang', 'Sukaraja', 'Citeureup', 'Ciomas',
+                            'Dramaga', 'Kemang', 'Parung', 'Ciawi',
+                        ],
+                    ],
+                ],
+            ],
+            'Depok' => [
+                'label' => 'Depok',
+                'slug' => 'depok',
+                'provinces' => ['Jawa Barat'],
+                'direct_kecamatan' => 'Kota Depok',
+                'subregions' => [
+                    'Kota Depok' => [
+                        'label' => 'Kota Depok',
+                        'matches' => ['Kota Depok', 'Depok'],
+                        'kecamatans' => [
+                            'Beji', 'Pancoran Mas', 'Sukmajaya', 'Cimanggis',
+                            'Cilodong', 'Tapos', 'Cinere', 'Limo',
+                            'Sawangan', 'Bojongsari', 'Cipayung',
+                        ],
+                    ],
+                ],
+            ],
+            'Tangerang' => [
+                'label' => 'Tangerang',
+                'slug' => 'tangerang',
+                'provinces' => ['Banten'],
+                'direct_kecamatan' => null,
+                'subregions' => [
+                    'Kota Tangerang' => [
+                        'label' => 'Kota Tangerang',
+                        'matches' => ['Kota Tangerang'],
+                        'kecamatans' => [
+                            'Tangerang', 'Karawaci', 'Cipondoh', 'Pinang', 'Ciledug',
+                            'Karangtengah', 'Larangan', 'Cibodas', 'Periuk', 'Batuceper',
+                        ],
+                    ],
+                    'Kota Tangerang Selatan' => [
+                        'label' => 'Kota Tangerang Selatan',
+                        'matches' => ['Kota Tangerang Selatan', 'Tangerang Selatan'],
+                        'kecamatans' => [
+                            'Serpong', 'Serpong Utara', 'Pondok Aren',
+                            'Ciputat', 'Ciputat Timur', 'Pamulang', 'Setu',
+                        ],
+                    ],
+                    'Kabupaten Tangerang' => [
+                        'label' => 'Kabupaten Tangerang',
+                        'matches' => ['Kabupaten Tangerang', 'Kab. Tangerang', 'Tangerang'],
+                        'kecamatans' => [
+                            'Kelapa Dua', 'Pagedangan', 'Cisauk', 'Curug', 'Cikupa',
+                            'Pasar Kemis', 'Legok', 'Panongan', 'Kosambi', 'Tigaraksa',
+                        ],
+                    ],
+                ],
+            ],
+            'Bekasi' => [
+                'label' => 'Bekasi',
+                'slug' => 'bekasi',
+                'provinces' => ['Jawa Barat'],
+                'direct_kecamatan' => null,
+                'subregions' => [
+                    'Kota Bekasi' => [
+                        'label' => 'Kota Bekasi',
+                        'matches' => ['Kota Bekasi'],
+                        'kecamatans' => [
+                            'Bekasi Barat', 'Bekasi Selatan', 'Bekasi Timur', 'Bekasi Utara',
+                            'Jatiasih', 'Pondokgede', 'Pondokmelati', 'Jatisampurna',
+                            'Rawalumbu', 'Mustikajaya', 'Medan Satria', 'Bantargebang',
+                        ],
+                    ],
+                    'Kabupaten Bekasi' => [
+                        'label' => 'Kabupaten Bekasi',
+                        'matches' => ['Kabupaten Bekasi', 'Kab. Bekasi', 'Bekasi'],
+                        'kecamatans' => [
+                            'Tambun Selatan', 'Tambun Utara', 'Cibitung',
+                            'Cikarang Barat', 'Cikarang Selatan', 'Cikarang Pusat',
+                            'Cikarang Utara', 'Cikarang Timur', 'Babelan', 'Tarumajaya',
+                        ],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Peta cepat nama kabupaten/kota (termasuk alias DB seperti 'Bogor', 'Bekasi', 'Tangerang', 'Depok')
+     * ke daftar kecamatan untuk form pendaftaran & profil Mitra ART.
+     */
+    public static function jabodetabekKecamatansByRegency(): array
+    {
+        $map = [];
+        foreach (self::jabodetabekAreas() as $area) {
+            foreach ($area['subregions'] as $sub) {
+                foreach ($sub['matches'] as $alias) {
+                    $map[$alias] = $sub['kecamatans'];
+                }
+            }
+        }
+        return $map;
+    }
+
+    /**
+     * Struktur wilayah Jabodetabek untuk dropdown pendaftaran & profil (Provinsi -> Kota/Kabupaten -> Kecamatan).
+     * Menjamin dropdown selalu terisi lengkap walaupun tabel provinces/regencies belum di-seed.
+     */
+    public static function jabodetabekFormHierarchy(): array
+    {
+        $areas = self::jabodetabekAreas();
+
+        return [
+            'DKI Jakarta' => [
+                'Jakarta Pusat'     => $areas['Jakarta']['subregions']['Jakarta Pusat']['kecamatans'],
+                'Jakarta Barat'     => $areas['Jakarta']['subregions']['Jakarta Barat']['kecamatans'],
+                'Jakarta Timur'     => $areas['Jakarta']['subregions']['Jakarta Timur']['kecamatans'],
+                'Jakarta Selatan'   => $areas['Jakarta']['subregions']['Jakarta Selatan']['kecamatans'],
+                'Jakarta Utara'     => $areas['Jakarta']['subregions']['Jakarta Utara']['kecamatans'],
+                'Kepulauan Seribu'  => $areas['Jakarta']['subregions']['Kepulauan Seribu']['kecamatans'],
+            ],
+            'Jawa Barat' => [
+                'Kota Bogor'        => $areas['Bogor']['subregions']['Kota Bogor']['kecamatans'],
+                'Kabupaten Bogor'   => $areas['Bogor']['subregions']['Kabupaten Bogor']['kecamatans'],
+                'Kota Depok'        => $areas['Depok']['subregions']['Kota Depok']['kecamatans'],
+                'Kota Bekasi'       => $areas['Bekasi']['subregions']['Kota Bekasi']['kecamatans'],
+                'Kabupaten Bekasi'  => $areas['Bekasi']['subregions']['Kabupaten Bekasi']['kecamatans'],
+            ],
+            'Banten' => [
+                'Kota Tangerang'         => $areas['Tangerang']['subregions']['Kota Tangerang']['kecamatans'],
+                'Kota Tangerang Selatan' => $areas['Tangerang']['subregions']['Kota Tangerang Selatan']['kecamatans'],
+                'Kabupaten Tangerang'    => $areas['Tangerang']['subregions']['Kabupaten Tangerang']['kecamatans'],
+            ],
+        ];
+    }
+
+    /**
+     * Cek apakah satu data worker cocok dengan sub-wilayah tertentu (exact case-insensitive match).
+     */
+    public static function workerMatchesSubregion(object $worker, array $subregionConfig): bool
+    {
+        $kab = strtolower(trim((string) ($worker->kabupaten ?? '')));
+        foreach ($subregionConfig['matches'] as $alias) {
+            if ($kab === strtolower($alias)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Cek apakah satu data worker termasuk dalam salah satu 5 area utama Jabodetabek.
+     */
+    public static function workerMatchesArea(object $worker, string $areaKey, array $areaConfig): bool
+    {
+        foreach ($areaConfig['subregions'] as $sub) {
+            if (self::workerMatchesSubregion($worker, $sub)) {
+                return true;
+            }
+        }
+        if ($areaKey === 'Jakarta') {
+            $prov = strtolower(trim((string) ($worker->provinsi ?? '')));
+            if (str_contains($prov, 'jakarta')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Cek apakah satu data worker cocok dengan kecamatan tertentu dalam sub-wilayahnya.
+     * Mencocokkan kolom `kecamatan` maupun `alamat_lengkap` agar data mitra lama tetap terbaca.
+     */
+    public static function workerMatchesKecamatan(object $worker, array $subregionConfig, string $kecamatanName): bool
+    {
+        if (!self::workerMatchesSubregion($worker, $subregionConfig)) {
+            return false;
+        }
+
+        $needle = strtolower(trim($kecamatanName));
+        if ($needle === '') {
+            return true;
+        }
+
+        $workerKec = strtolower(trim((string) ($worker->kecamatan ?? '')));
+        if ($workerKec !== '' && ($workerKec === $needle || str_contains($workerKec, $needle))) {
+            return true;
+        }
+
+        $alamat = strtolower(trim((string) ($worker->alamat_lengkap ?? '')));
+        return $alamat !== '' && str_contains($alamat, $needle);
+    }
+
+    /**
+     * Resolve area, sub-wilayah (kota/kabupaten), dan kecamatan dari query parameter.
+     */
+    private function resolveLocationFilters(string $areaParam, string $wilayahParam, string $kecamatanParam): array
+    {
+        $areas = self::jabodetabekAreas();
+        $selectedArea = '';
+        $selectedSubregion = '';
+        $selectedKecamatan = '';
+
+        // 1. Cek parameter `area`
+        if ($areaParam !== '') {
+            foreach ($areas as $areaKey => $area) {
+                if (strcasecmp($areaParam, $areaKey) === 0 || Str::slug($areaParam) === $area['slug']) {
+                    $selectedArea = $areaKey;
+                    break;
+                }
+            }
+        }
+
+        // 2. Cek parameter `wilayah` (bisa berisi area utama atau kota/kabupaten)
+        if ($wilayahParam !== '') {
+            foreach ($areas as $areaKey => $area) {
+                if (strcasecmp($wilayahParam, $areaKey) === 0 || Str::slug($wilayahParam) === $area['slug']) {
+                    $selectedArea = $areaKey;
+                    $selectedSubregion = '';
+                    break;
+                }
+                foreach ($area['subregions'] as $subKey => $sub) {
+                    if (strcasecmp($wilayahParam, $subKey) === 0 || Str::slug($wilayahParam) === Str::slug($subKey)) {
+                        $selectedArea = $areaKey;
+                        $selectedSubregion = $subKey;
+                        break 2;
+                    }
+                    foreach ($sub['matches'] as $alias) {
+                        if (strcasecmp($wilayahParam, $alias) === 0) {
+                            $selectedArea = $areaKey;
+                            $selectedSubregion = $subKey;
+                            break 3;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Khusus area yang hanya punya 1 kota/kabupaten (Depok -> Kota Depok), otomatis aktifkan sub-wilayahnya agar kecamatan langsung muncul
+        if ($selectedArea !== '' && $selectedSubregion === '' && !empty($areas[$selectedArea]['direct_kecamatan'])) {
+            $selectedSubregion = $areas[$selectedArea]['direct_kecamatan'];
+        }
+
+        // 3. Cek parameter `kecamatan`
+        if ($kecamatanParam !== '') {
+            // Prioritaskan pencarian di area/sub-wilayah yang sudah terpilih
+            if ($selectedArea !== '' && $selectedSubregion !== '' && isset($areas[$selectedArea]['subregions'][$selectedSubregion])) {
+                foreach ($areas[$selectedArea]['subregions'][$selectedSubregion]['kecamatans'] as $kec) {
+                    if (strcasecmp($kecamatanParam, $kec) === 0 || Str::slug($kecamatanParam) === Str::slug($kec)) {
+                        $selectedKecamatan = $kec;
+                        break;
+                    }
+                }
+            } else {
+                // Fallback: cari kecamatan di seluruh area Jabodetabek
+                foreach ($areas as $areaKey => $area) {
+                    if ($selectedArea !== '' && $selectedArea !== $areaKey) {
+                        continue;
+                    }
+                    foreach ($area['subregions'] as $subKey => $sub) {
+                        foreach ($sub['kecamatans'] as $kec) {
+                            if (strcasecmp($kecamatanParam, $kec) === 0 || Str::slug($kecamatanParam) === Str::slug($kec)) {
+                                $selectedArea = $areaKey;
+                                $selectedSubregion = $subKey;
+                                $selectedKecamatan = $kec;
+                                break 3;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return [$selectedArea, $selectedSubregion, $selectedKecamatan];
+    }
+
+    /**
+     * Terapkan filter area, kota/kabupaten, dan kecamatan pada query Builder Worker.
+     */
+    private function applyJabodetabekQuery($query, string $selectedArea, string $selectedSubregion, string $selectedKecamatan, string $rawWilayah = ''): void
+    {
+        $areas = self::jabodetabekAreas();
+
+        if ($selectedArea !== '' && $selectedSubregion !== '' && isset($areas[$selectedArea]['subregions'][$selectedSubregion])) {
+            $matches = $areas[$selectedArea]['subregions'][$selectedSubregion]['matches'];
+            $lowerMatches = array_map('strtolower', $matches);
+            $query->whereRaw('LOWER(TRIM(kabupaten)) IN (' . implode(',', array_fill(0, count($lowerMatches), '?')) . ')', $lowerMatches);
+
+            if ($selectedKecamatan !== '') {
+                $kecLike = '%' . strtolower($selectedKecamatan) . '%';
+                $hasKecCol = self::hasKecamatanColumn();
+                $query->where(function ($sub) use ($kecLike, $hasKecCol) {
+                    if ($hasKecCol) {
+                        $sub->whereRaw('LOWER(COALESCE(kecamatan, "")) LIKE ?', [$kecLike])
+                            ->orWhereRaw('LOWER(COALESCE(alamat_lengkap, "")) LIKE ?', [$kecLike]);
+                    } else {
+                        $sub->whereRaw('LOWER(COALESCE(alamat_lengkap, "")) LIKE ?', [$kecLike]);
+                    }
+                });
+            }
+            return;
+        }
+
+        if ($selectedArea !== '' && isset($areas[$selectedArea])) {
+            $allMatches = [];
+            foreach ($areas[$selectedArea]['subregions'] as $sub) {
+                foreach ($sub['matches'] as $alias) {
+                    $allMatches[] = strtolower($alias);
+                }
+            }
+            $allMatches = array_values(array_unique($allMatches));
+
+            $query->where(function ($sub) use ($selectedArea, $allMatches) {
+                $sub->whereRaw('LOWER(TRIM(kabupaten)) IN (' . implode(',', array_fill(0, count($allMatches), '?')) . ')', $allMatches);
+                if ($selectedArea === 'Jakarta') {
+                    $sub->orWhere('provinsi', 'like', '%Jakarta%');
+                }
+            });
+            return;
+        }
+
+        if ($rawWilayah !== '') {
+            $query->where(function ($sub) use ($rawWilayah) {
+                $sub->where('kabupaten', 'like', "%{$rawWilayah}%")
+                    ->orWhere('provinsi', 'like', "%{$rawWilayah}%")
+                    ->orWhere('alamat_lengkap', 'like', "%{$rawWilayah}%");
+            });
+        }
+    }
+
     /**
      * Tampilkan Halaman Daftar Pekerja / ART (`/product`)
-     * Membaca list worker yang sudah ada harga dari table price_worker (harga > 0)
+     * Dengan navigasi 3 tingkat Jabodetabek (Area -> Kota/Kabupaten -> Kecamatan)
      */
     public function index(Request $request)
     {
-        // Query seluruh worker yang aktif dan sudah memiliki harga aktif (> 0) di tabel price_worker
+        $jabodetabekAreas = self::jabodetabekAreas();
+
+        $areaParam = trim((string) $request->query('area', ''));
+        $wilayahParam = trim((string) $request->query('wilayah', ''));
+        $kecamatanParam = trim((string) $request->query('kecamatan', ''));
+        [$selectedArea, $selectedSubregion, $selectedKecamatan] = $this->resolveLocationFilters($areaParam, $wilayahParam, $kecamatanParam);
+
         $query = Worker::with([
                 'prices' => function ($q) {
                     $q->where('harga', '>', 0);
@@ -33,59 +464,91 @@ class WorkerController extends Controller
                 $q->where('harga', '>', 0);
             });
 
-        // Filter berdasarkan provinsi jika dipilih
-        if ($request->filled('provinsi')) {
+        if ($selectedArea !== '' || $selectedSubregion !== '' || $selectedKecamatan !== '' || $wilayahParam !== '') {
+            $this->applyJabodetabekQuery($query, $selectedArea, $selectedSubregion, $selectedKecamatan, $wilayahParam);
+        } elseif ($request->filled('provinsi')) {
             $query->where('provinsi', $request->provinsi);
         }
 
-        // Filter pencarian berdasarkan nama, kabupaten, atau provinsi
         if ($request->filled('q')) {
             $keyword = trim($request->q);
-            $query->where(function ($sub) use ($keyword) {
+            $hasKecCol = self::hasKecamatanColumn();
+            $query->where(function ($sub) use ($keyword, $hasKecCol) {
                 $sub->where('fullname', 'like', "%{$keyword}%")
                     ->orWhere('kabupaten', 'like', "%{$keyword}%")
-                    ->orWhere('provinsi', 'like', "%{$keyword}%");
+                    ->orWhere('provinsi', 'like', "%{$keyword}%")
+                    ->orWhere('alamat_lengkap', 'like', "%{$keyword}%");
+                if ($hasKecCol) {
+                    $sub->orWhere('kecamatan', 'like', "%{$keyword}%");
+                }
             });
         }
 
         $workers = $query->latest()->get();
 
-        // Ambil daftar provinsi unik dari worker aktif yang sudah memiliki harga di table price_worker
-        $provinsis = Worker::where('status_worker', 'AKTIF')
+        // Hitung jumlah mitra aktif per area, per kota/kabupaten, dan per kecamatan aktif
+        $selectCols = self::hasKecamatanColumn()
+            ? ['provinsi', 'kabupaten', 'kecamatan', 'alamat_lengkap']
+            : ['provinsi', 'kabupaten', 'alamat_lengkap'];
+
+        $allActiveWorkers = Worker::where('status_worker', 'AKTIF')
             ->whereHas('prices', function ($q) {
                 $q->where('harga', '>', 0);
             })
-            ->select('provinsi')
-            ->distinct()
-            ->whereNotNull('provinsi')
-            ->orderBy('provinsi')
-            ->pluck('provinsi');
+            ->select($selectCols)
+            ->get();
 
-        $topWorkersByProvinsi = [];
-        foreach ($provinsis as $provinsiName) {
-            $slug = Str::slug($provinsiName);
-            $provWorkers = $workers->filter(function ($item) use ($provinsiName) {
-                return $item->provinsi === $provinsiName;
-            });
+        $areaCounts = [];
+        $subregionCounts = [];
+        $kecamatanCounts = [];
 
-            if ($provWorkers->isNotEmpty()) {
-                $topWorkersByProvinsi[$slug] = [
-                    'nama_provinsi' => $provinsiName,
-                    'workers' => $provWorkers
-                ];
+        foreach ($jabodetabekAreas as $areaKey => $area) {
+            $areaCounts[$areaKey] = $allActiveWorkers->filter(
+                fn ($item) => self::workerMatchesArea($item, $areaKey, $area)
+            )->count();
+
+            $subregionCounts[$areaKey] = [];
+            foreach ($area['subregions'] as $subKey => $sub) {
+                $subregionCounts[$areaKey][$subKey] = $allActiveWorkers->filter(
+                    fn ($item) => self::workerMatchesSubregion($item, $sub)
+                )->count();
             }
         }
 
-        return view('product.index', compact('workers', 'provinsis', 'topWorkersByProvinsi'));
+        if ($selectedArea !== '' && $selectedSubregion !== '' && isset($jabodetabekAreas[$selectedArea]['subregions'][$selectedSubregion])) {
+            $activeSubCfg = $jabodetabekAreas[$selectedArea]['subregions'][$selectedSubregion];
+            foreach ($activeSubCfg['kecamatans'] as $kecName) {
+                $kecamatanCounts[$kecName] = $allActiveWorkers->filter(
+                    fn ($item) => self::workerMatchesKecamatan($item, $activeSubCfg, $kecName)
+                )->count();
+            }
+        }
+
+        $selectedWilayah = $selectedSubregion !== '' ? $selectedSubregion : ($selectedArea !== '' ? $selectedArea : $wilayahParam);
+        $provinsis = $allActiveWorkers->pluck('provinsi')->filter()->unique()->sort()->values();
+
+        return view('product.index', compact(
+            'workers',
+            'provinsis',
+            'jabodetabekAreas',
+            'selectedArea',
+            'selectedSubregion',
+            'selectedKecamatan',
+            'selectedWilayah',
+            'areaCounts',
+            'subregionCounts',
+            'kecamatanCounts'
+        ));
     }
 
     /**
-     * Tampilkan Pekerja Berdasarkan Provinsi
-     * Membaca worker aktif yang sudah diset harga di tabel price_worker
+     * Tampilkan Pekerja Berdasarkan Area/Sub-Wilayah Jabodetabek atau Provinsi (`/product/provinsi/{slug}`)
      */
     public function showByProvinsi($slug)
     {
-        $workers = Worker::with([
+        $jabodetabekAreas = self::jabodetabekAreas();
+
+        $allWorkers = Worker::with([
                 'prices' => function ($q) {
                     $q->where('harga', '>', 0);
                 },
@@ -95,15 +558,49 @@ class WorkerController extends Controller
             ->whereHas('prices', function ($q) {
                 $q->where('harga', '>', 0);
             })
-            ->get()->filter(function ($item) use ($slug) {
-                return Str::slug($item->provinsi) === $slug;
+            ->latest()
+            ->get();
+
+        $slugLower = strtolower($slug);
+        $matchedAreaKey = null;
+        $matchedSubKey = null;
+
+        foreach ($jabodetabekAreas as $areaKey => $area) {
+            if ($area['slug'] === $slugLower) {
+                $matchedAreaKey = $areaKey;
+                break;
+            }
+            foreach ($area['subregions'] as $subKey => $sub) {
+                if (Str::slug($subKey) === $slugLower) {
+                    $matchedAreaKey = $areaKey;
+                    $matchedSubKey = $subKey;
+                    break 2;
+                }
+            }
+        }
+
+        if ($matchedAreaKey && $matchedSubKey) {
+            $subConfig = $jabodetabekAreas[$matchedAreaKey]['subregions'][$matchedSubKey];
+            $workers = $allWorkers->filter(fn ($item) => self::workerMatchesSubregion($item, $subConfig));
+            $provinsiName = $subConfig['label'];
+        } elseif ($matchedAreaKey) {
+            $areaConfig = $jabodetabekAreas[$matchedAreaKey];
+            $workers = $allWorkers->filter(fn ($item) => self::workerMatchesArea($item, $matchedAreaKey, $areaConfig));
+            $provinsiName = $areaConfig['label'];
+        } else {
+            $workers = $allWorkers->filter(function ($item) use ($slugLower) {
+                return Str::slug((string) $item->kabupaten) === $slugLower
+                    || Str::slug((string) $item->provinsi) === $slugLower;
             });
 
-        $provinsiName = $workers->isNotEmpty() 
-            ? $workers->first()->provinsi 
-            : ucwords(str_replace('-', ' ', $slug));
+            $provinsiName = $workers->isNotEmpty()
+                ? (Str::slug((string) $workers->first()->kabupaten) === $slugLower
+                    ? $workers->first()->kabupaten
+                    : $workers->first()->provinsi)
+                : ucwords(str_replace('-', ' ', $slug));
+        }
 
-        return view('product.provinsi', compact('workers', 'provinsiName', 'slug'));
+        return view('product.provinsi', compact('workers', 'provinsiName', 'slug', 'jabodetabekAreas', 'matchedAreaKey', 'matchedSubKey'));
     }
 
     /**
@@ -117,13 +614,10 @@ class WorkerController extends Controller
         $firstPriceRow = $prices->first();
         $defaultPrice = $firstPriceRow ? $firstPriceRow->harga : 0;
 
-        // Eager load relasi user agar ulasan tidak N+1 query
         $reviews = Rating::with('user')->where('worker_id', $id)->latest()->get();
         $avgRating = $reviews->avg('rating') ? round($reviews->avg('rating'), 1) : 0;
 
-        // Ambil data profil pemesan yang sedang login (User / Majikan)
         $buyer = Auth::guard('web')->user() ?? Auth::user();
-
         $adminContact = \App\Models\Admin::where('status', 'AKTIF')->first() ?? \App\Models\Admin::first();
 
         return view('product.detail', compact('worker', 'prices', 'firstPriceRow', 'defaultPrice', 'reviews', 'avgRating', 'buyer', 'adminContact'));
@@ -135,7 +629,9 @@ class WorkerController extends Controller
     public function showRegisterSeller()
     {
         $provinces = Province::with('regencies')->orderBy('name')->get();
-        return view('auth.register_seller', compact('provinces'));
+        $jabodetabekForm = self::jabodetabekFormHierarchy();
+        $kecamatansByRegency = self::jabodetabekKecamatansByRegency();
+        return view('auth.register_seller', compact('provinces', 'jabodetabekForm', 'kecamatansByRegency'));
     }
 
     /**
@@ -175,8 +671,9 @@ class WorkerController extends Controller
             'nik'              => 'required|string|max:16',
             'phone_number'     => 'required|string',
             'sex'              => 'required|string|in:Female,Male',
-            'provinsi'         => 'required|string|exists:provinces,name',
-            'kabupaten'        => 'required|string|exists:regencies,name',
+            'provinsi'         => 'required|string|max:120',
+            'kabupaten'        => 'required|string|max:120',
+            'kecamatan'        => 'required|string|max:120',
             'alamat_lengkap'   => 'required|string',
             'tipe_pekerjaan'   => 'required|array',
             'tipe_pekerjaan.*' => 'string|in:Harian,Mingguan',
@@ -184,10 +681,11 @@ class WorkerController extends Controller
             'skck'             => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
             'terms'            => 'accepted',
         ], [
-            'provinsi.exists'  => 'Provinsi yang dipilih tidak terdaftar di sistem.',
-            'kabupaten.exists' => 'Kabupaten/Kota yang dipilih tidak terdaftar di sistem.',
-            'terms.accepted'   => 'Anda wajib membaca dan menyetujui seluruh Syarat & Ketentuan Kemitraan Mitra ART untuk dapat mendaftar.',
-            'terms.required'   => 'Anda wajib menyetujui Syarat & Ketentuan Kemitraan untuk melanjutkan pendaftaran.',
+            'provinsi.required'  => 'Provinsi penugasan wajib dipilih.',
+            'kabupaten.required' => 'Kota / Kabupaten penugasan wajib dipilih.',
+            'kecamatan.required' => 'Kecamatan domisili wajib dipilih.',
+            'terms.accepted'     => 'Anda wajib membaca dan menyetujui seluruh Syarat & Ketentuan Kemitraan Mitra ART untuk dapat mendaftar.',
+            'terms.required'     => 'Anda wajib menyetujui Syarat & Ketentuan Kemitraan untuk melanjutkan pendaftaran.',
         ]);
 
         $birthDate = null;
@@ -209,8 +707,7 @@ class WorkerController extends Controller
 
         $stringTipePekerjaan = implode(', ', $validated['tipe_pekerjaan']);
 
-        // 1. Simpan Data Worker Baru (Tanpa upload KTP)
-        $worker = Worker::create([
+        $payload = [
             'fullname'       => $fullname,
             'email'          => $validated['email'],
             'password'       => Hash::make($validated['password']),
@@ -227,20 +724,26 @@ class WorkerController extends Controller
             'tipe_pekerjaan' => $stringTipePekerjaan,
             'status_data'    => 'belum terverifikasi',
             'status_worker'  => 'AKTIF',
-        ]);
+        ];
 
-        // 2. Otomatis buat baris data di tabel price_worker sesuai pilihan tipe pekerjaan
-        foreach ($validated['tipe_pekerjaan'] as $tipe) {
-            $tipeTrimmed = trim($tipe);
-            // Default rate: Harian 120.000, Mingguan 750.000 jika belum diatur
-            $defaultRate = (stripos($tipeTrimmed, 'mingguan') !== false) ? 750000 : 120000;
-
-            PriceWorker::create([
-                'worker_id'      => $worker->id,
-                'tipe_pekerjaan' => $tipeTrimmed,
-                'harga'          => $defaultRate,
-            ]);
+        if (self::hasKecamatanColumn()) {
+            $payload['kecamatan'] = $validated['kecamatan'] ?? null;
         }
+
+        DB::transaction(function () use ($payload, $validated) {
+            $worker = Worker::create($payload);
+
+            foreach ($validated['tipe_pekerjaan'] as $tipe) {
+                $tipeTrimmed = trim($tipe);
+                $defaultRate = (stripos($tipeTrimmed, 'mingguan') !== false) ? 750000 : 120000;
+
+                PriceWorker::create([
+                    'worker_id'      => $worker->id,
+                    'tipe_pekerjaan' => $tipeTrimmed,
+                    'harga'          => $defaultRate,
+                ]);
+            }
+        });
 
         return redirect()->route('product')->with('success', 'Pendaftaran Mitra ART berhasil! Tim kami akan melakukan verifikasi berkas dalam 1x24 jam.');
     }

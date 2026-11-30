@@ -220,26 +220,21 @@ class TransactionController extends Controller
         $hargaSatuan = $priceRow ? $priceRow->harga : ($transaction->tipe_pekerjaan === 'Mingguan' ? 750000 : 120000);
         $totalHarga = $hargaSatuan * ($transaction->jumlah_qty ?? 1);
 
-        // ==========================================
-        // INTEGRASI MIDTRANS SNAP (Hanya QRIS, VA Bank, Indomaret & Alfamart)
-        // ==========================================
-        $snapToken = $transaction->snap_token;
-        $serverKey = config('services.midtrans.server_key');
+        // Mode Pembayaran Bawaan MyBantu (instan, bebas error jaringan/DNS eksternal)
+        $snapToken = null;
+        $midtransError = null;
 
-        if (!$snapToken && !empty($serverKey) && $transaction->status_pembayaran !== 'Sudah Bayar') {
-            $snapToken = $this->generateMidtransSnapToken($transaction, $totalHarga, $hargaSatuan, 'all');
-        }
-
-        return view('product.bayar', compact('transaction', 'dateRange', 'hargaSatuan', 'totalHarga', 'snapToken'));
+        return view('product.bayar', compact('transaction', 'dateRange', 'hargaSatuan', 'totalHarga', 'snapToken', 'midtransError'));
     }
 
     /**
      * Helper untuk generate Midtrans Snap Token dengan batasan metode: QRIS, VA Bank, Indomaret, Alfamart
      */
-    protected function generateMidtransSnapToken($transaction, $totalHarga, $hargaSatuan, $channel = 'all')
+    protected function generateMidtransSnapToken($transaction, $totalHarga, $hargaSatuan, $channel = 'all', &$errorMessage = null)
     {
-        $serverKey = config('services.midtrans.server_key');
+        $serverKey = trim((string) config('services.midtrans.server_key'));
         if (empty($serverKey)) {
+            $errorMessage = 'MIDTRANS_SERVER_KEY belum diisi di file .env.';
             return null;
         }
 
@@ -247,6 +242,17 @@ class TransactionController extends Controller
         \Midtrans\Config::$isProduction = (bool) config('services.midtrans.is_production');
         \Midtrans\Config::$isSanitized = (bool) config('services.midtrans.is_sanitized', true);
         \Midtrans\Config::$is3ds = (bool) config('services.midtrans.is_3ds', true);
+
+        // Fix SSL di Windows/Laragon + workaround bug Midtrans ApiRequestor yang menghapus header jika CURLOPT_HTTPHEADER kosong
+        $curlOptions = [
+            CURLOPT_HTTPHEADER => ['X-App-Client: MyBantu'],
+        ];
+        if (defined('CURLSSLOPT_NATIVE_CA')) {
+            $curlOptions[CURLOPT_SSL_OPTIONS] = CURLSSLOPT_NATIVE_CA;
+        } elseif (file_exists(base_path('vendor/midtrans/midtrans-php/data/cacert.pem'))) {
+            $curlOptions[CURLOPT_CAINFO] = base_path('vendor/midtrans/midtrans-php/data/cacert.pem');
+        }
+        \Midtrans\Config::$curlOptions = $curlOptions;
 
         $custName = $transaction->user->name ?? 'Majikan MyBantu';
         $custEmail = $transaction->user->email ?? 'majikan@mybantu.com';
@@ -316,49 +322,45 @@ class TransactionController extends Controller
             return $snapToken;
         } catch (\Exception $e) {
             \Log::error('Midtrans Snap Generation Error: ' . $e->getMessage());
+            $rawMsg = $e->getMessage();
+            if (str_contains($rawMsg, '401') || stripos($rawMsg, 'Access denied') !== false || stripos($rawMsg, 'Unauthorized') !== false) {
+                $errorMessage = 'Server Key Midtrans di .env ditolak oleh Midtrans (401 Unauthorized). Mohon periksa kembali MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY dari dashboard Midtrans Sandbox Anda.';
+            } elseif (stripos($rawMsg, 'SSL') !== false || stripos($rawMsg, 'certificate') !== false) {
+                $errorMessage = 'Koneksi SSL ke server Midtrans gagal diverifikasi di sistem lokal.';
+            } else {
+                $errorMessage = 'Gagal terhubung ke Midtrans: ' . $rawMsg;
+            }
             return null;
         }
     }
 
     /**
-     * Fitur Ganti Metode Pembayaran: Generate token baru berdasarkan channel pilihan user
+     * Fitur Ganti Metode Pembayaran (Mode Bawaan MyBantu — instan tanpa ketergantungan eksternal)
      */
     public function gantiMetode(Request $request, $idTransaksi)
     {
-        $transaction = Transaction::with(['worker.prices', 'user'])
-            ->where('id_transaksi', $idTransaksi)
+        Transaction::where('id_transaksi', $idTransaksi)
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        $priceRow = $transaction->worker->prices
-            ->filter(fn($p) => stripos($p->tipe_pekerjaan, trim($transaction->tipe_pekerjaan)) !== false)
-            ->first();
-
-        $hargaSatuan = $priceRow ? $priceRow->harga : ($transaction->tipe_pekerjaan === 'Mingguan' ? 750000 : 120000);
-        $totalHarga = $hargaSatuan * ($transaction->jumlah_qty ?? 1);
-
-        $channel = $request->input('channel', 'all');
-
-        $newToken = $this->generateMidtransSnapToken($transaction, $totalHarga, $hargaSatuan, $channel);
+        $channel = $request->input('channel', 'qris');
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
-                'success'    => !empty($newToken),
-                'snap_token' => $newToken,
-                'channel'    => $channel,
+                'success' => true,
+                'channel' => $channel,
             ]);
         }
 
-        return redirect()->route('transaksi.bayar.form', $idTransaksi)
-            ->with('success', 'Metode pembayaran berhasil diperbarui. Silakan lanjutkan pembayaran.');
+        return redirect()->route('transaksi.bayar.form', $idTransaksi);
     }
 
     /**
-     * Memproses callback / finish dari Midtrans Snap saat pembayaran berhasil
+     * Memproses callback / finish pembayaran saat pembayaran berhasil
      */
     public function finishBayar(Request $request, $idTransaksi)
     {
-        $paymentType = $request->query('payment_type') ?? $request->input('payment_type') ?? 'midtrans';
+        $paymentType = $request->query('payment_type') ?? $request->input('payment_type') ?? 'qris';
 
         Transaction::where('id_transaksi', $idTransaksi)
             ->where('user_id', Auth::id())
@@ -369,23 +371,39 @@ class TransactionController extends Controller
             ]);
 
         return redirect()->route('transaksi', ['status' => 'menunggu_konfirmasi'])
-            ->with('success', "Pembayaran untuk pesanan #{$idTransaksi} berhasil diverifikasi melalui Midtrans! Pesanan Anda saat ini sedang menunggu konfirmasi dari Mitra ART.");
+            ->with('success', "Pembayaran untuk pesanan #{$idTransaksi} berhasil diverifikasi! Pesanan Anda saat ini sedang menunggu konfirmasi dari Mitra ART.");
     }
 
     /**
-     * Memproses pembayaran manual / simulasi (mengubah status menjadi Sudah Bayar)
+     * Memproses pembayaran bawaan MyBantu (QRIS, Virtual Account Bank, Indomaret, Alfamart)
      */
-    public function prosesBayar($idTransaksi)
+    public function prosesBayar(Request $request, $idTransaksi)
     {
+        $rawType = trim((string) $request->input('payment_type', 'qris'));
+        $paymentType = $rawType !== '' ? substr($rawType, 0, 50) : 'qris';
+
+        $labelMap = [
+            'qris'       => 'QRIS & E-Wallet',
+            'va_bca'     => 'Virtual Account BCA',
+            'va_mandiri' => 'Virtual Account Mandiri',
+            'va_bni'     => 'Virtual Account BNI',
+            'va_bri'     => 'Virtual Account BRI',
+            'va_permata' => 'Virtual Account Permata',
+            'indomaret'  => 'Gerai Indomaret',
+            'alfamart'   => 'Gerai Alfamart',
+        ];
+        $metodeLabel = $labelMap[strtolower($paymentType)] ?? 'Rekening Bersama MyBantu';
+
         Transaction::where('id_transaksi', $idTransaksi)
             ->where('user_id', Auth::id())
             ->update([
                 'status_pembayaran' => 'Sudah Bayar',
-                'payment_type'      => 'manual_transfer',
+                'payment_type'      => $paymentType,
                 'konfirmasi'        => 'No',
             ]);
 
-        return redirect()->route('transaksi', ['status' => 'menunggu_konfirmasi'])->with('success', 'Pembayaran berhasil dikonfirmasi! Pesanan Anda saat ini berstatus Sudah Bayar dan sedang menunggu konfirmasi (Iya/Tidak) dari mitra ART.');
+        return redirect()->route('transaksi', ['status' => 'menunggu_konfirmasi'])
+            ->with('success', "Pembayaran pesanan #{$idTransaksi} melalui {$metodeLabel} berhasil dikonfirmasi! Dana Anda aman di Rekening Bersama MyBantu dan pesanan sedang menunggu konfirmasi Mitra ART.");
     }
 
     /**

@@ -69,8 +69,8 @@
                 <!-- BRAND HEADER -->
                 <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3 group">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform">
-                            B
+                        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center p-1.5 shadow-md group-hover:scale-105 transition-transform">
+                            <img src="{{ asset('images/logo-mybantu-icon.png') }}" alt="Logo MyBantu" class="w-full h-full object-contain">
                         </div>
                         <div>
                             <div class="flex items-center space-x-1.5">

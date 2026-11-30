@@ -18,87 +18,81 @@ class AuthController extends Controller
     ) {
     }
 
-    // Form Login
+    // Form Login (Hanya untuk Majikan & Mitra ART; Admin wajib lewat /admin/login)
     public function showLogin(Request $request)
     {
-        $role = $request->query('role', 'user');
+        $requestedRole = $request->query('role', 'user');
+        $role = in_array($requestedRole, ['user', 'worker'], true) ? $requestedRole : 'user';
         return view('auth.login', compact('role'));
     }
 
-    // Proses Login (Bisa sebagai Majikan, Mitra Worker, atau Admin)
+    // Proses Login Ketat Sesuai Role (Majikan -> guard web, Mitra ART -> guard worker; Admin dilarang lewat sini)
     public function login(Request $request)
     {
         $credentials = $request->validate([
             'email'    => 'required|email',
             'password' => 'required',
-            'role'     => 'nullable|string|in:user,worker,admin',
+            'role'     => 'nullable|string|in:user,worker',
         ]);
 
-        $role = $request->input('role', 'user');
+        $role = $request->input('role', 'user') === 'worker' ? 'worker' : 'user';
+        $guard = $role === 'worker' ? 'worker' : 'web';
         $email = strtolower(trim($credentials['email']));
 
-        if ($blocked = $this->bruteForceMonitor->ensureIsNotRateLimited($request, $email, $role)) {
+        if ($blocked = $this->bruteForceMonitor->ensureIsNotRateLimited($request, $email, $guard)) {
             return $blocked;
         }
 
-        // 1. Cek Login Administrator
-        if ($role === 'admin') {
-            if (Auth::guard('admin')->attempt(['email' => $email, 'password' => $credentials['password']])) {
-                $admin = Auth::guard('admin')->user();
-                if (!$admin->isActive()) {
-                    Auth::guard('admin')->logout();
-                    $this->bruteForceMonitor->recordFailedAttempt($request, $email, 'admin', 'inactive_admin', 'inactive_account');
-                    return back()->withErrors(['email' => 'Akun admin Anda berstatus NONAKTIF.'])->onlyInput('email');
-                }
-                $request->session()->regenerate();
-                $this->bruteForceMonitor->recordSuccess($request, $email, 'admin');
-                return redirect()->route('admin.dashboard')->with('success', 'Selamat datang kembali, ' . $admin->name . ' (Admin)!');
-            }
-            $this->bruteForceMonitor->recordFailedAttempt($request, $email, 'admin');
-            return back()->withErrors(['email' => 'Email atau password administrator tidak sesuai.'])->onlyInput('email');
-        }
-
-        // Fallback cerdas: jika kredensial cocok dengan akun Admin
-        if (Auth::guard('admin')->attempt(['email' => $email, 'password' => $credentials['password']])) {
-            $admin = Auth::guard('admin')->user();
-            if (!$admin->isActive()) {
-                Auth::guard('admin')->logout();
-                $this->bruteForceMonitor->recordFailedAttempt($request, $email, 'admin', 'inactive_admin', 'inactive_account');
-                return back()->withErrors(['email' => 'Akun admin Anda berstatus NONAKTIF.'])->onlyInput('email');
-            }
-            $request->session()->regenerate();
-            $this->bruteForceMonitor->recordSuccess($request, $email, 'admin');
-            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang kembali, ' . $admin->name . ' (Admin)!');
-        }
-
-        // 2. Jika user memilih login sebagai Worker
         if ($role === 'worker') {
-            if (Auth::guard('worker')->attempt(['email' => $credentials['email'], 'password' => $credentials['password']])) {
+            if (Auth::guard('worker')->attempt(['email' => $email, 'password' => $credentials['password']])) {
+                // Pastikan tidak ada sesi lintas role yang masih aktif
+                Auth::guard('web')->logout();
+                Auth::guard('admin')->logout();
+
                 $request->session()->regenerate();
                 $this->bruteForceMonitor->recordSuccess($request, $email, 'worker');
-                return redirect()->intended(route('worker.transaksi'))->with('success', 'Selamat datang kembali, Mitra ART ' . Auth::guard('worker')->user()->fullname . '!');
-            }
-        } else {
-            // Default login sebagai Majikan (User)
-            if (Auth::guard('web')->attempt(['email' => $credentials['email'], 'password' => $credentials['password']])) {
-                $request->session()->regenerate();
-                $this->bruteForceMonitor->recordSuccess($request, $email, 'web');
-                return redirect()->intended(route('home'))->with('success', 'Selamat datang kembali, ' . Auth::user()->name . '!');
+
+                $intended = $request->session()->get('url.intended');
+                if ($intended && str_contains($intended, '/worker')) {
+                    return redirect()->intended(route('worker.transaksi'))
+                        ->with('success', 'Selamat datang kembali, Mitra ART ' . Auth::guard('worker')->user()->fullname . '!');
+                }
+
+                return redirect()->route('worker.transaksi')
+                    ->with('success', 'Selamat datang kembali, Mitra ART ' . Auth::guard('worker')->user()->fullname . '!');
             }
 
-            // Fallback cerdas: cek apakah akun terdaftar di worker jika user lupa ganti tab
-            if (Auth::guard('worker')->attempt(['email' => $credentials['email'], 'password' => $credentials['password']])) {
-                $request->session()->regenerate();
-                $this->bruteForceMonitor->recordSuccess($request, $email, 'worker');
-                return redirect()->intended(route('worker.transaksi'))->with('success', 'Selamat datang kembali, Mitra ART ' . Auth::guard('worker')->user()->fullname . '!');
-            }
+            $this->bruteForceMonitor->recordFailedAttempt($request, $email, 'worker');
+
+            return back()
+                ->withErrors(['email' => 'Email atau kata sandi tidak sesuai untuk akun Mitra ART.'])
+                ->withInput($request->only('email', 'role'));
         }
 
-        $this->bruteForceMonitor->recordFailedAttempt($request, $email, $role === 'worker' ? 'worker' : 'web');
+        // Login khusus Majikan (guard web saja — tanpa fallback ke Admin atau Mitra ART)
+        if (Auth::guard('web')->attempt(['email' => $email, 'password' => $credentials['password']])) {
+            // Pastikan tidak ada sesi lintas role yang masih aktif
+            Auth::guard('worker')->logout();
+            Auth::guard('admin')->logout();
 
-        return back()->withErrors([
-            'email' => 'Email atau password yang Anda masukkan tidak sesuai.',
-        ])->onlyInput('email');
+            $request->session()->regenerate();
+            $this->bruteForceMonitor->recordSuccess($request, $email, 'web');
+
+            $intended = $request->session()->get('url.intended');
+            if ($intended && !str_contains($intended, '/admin') && !str_contains($intended, '/worker')) {
+                return redirect()->intended(route('home'))
+                    ->with('success', 'Selamat datang kembali, ' . Auth::guard('web')->user()->name . '!');
+            }
+
+            return redirect()->route('home')
+                ->with('success', 'Selamat datang kembali, ' . Auth::guard('web')->user()->name . '!');
+        }
+
+        $this->bruteForceMonitor->recordFailedAttempt($request, $email, 'web');
+
+        return back()
+            ->withErrors(['email' => 'Email atau kata sandi tidak sesuai untuk akun Majikan.'])
+            ->withInput($request->only('email', 'role'));
     }
 
     // Form Register Pelanggan (Majikan)
@@ -117,12 +111,12 @@ class AuthController extends Controller
             'password'       => 'required|string|min:6',
             'nik'            => 'required|string|max:16',
             'phone_number'   => 'required|string',
-            'provinsi'       => 'required|string|exists:provinces,name',
-            'kabupaten'      => 'required|string|exists:regencies,name',
+            'provinsi'       => 'required|string|max:120',
+            'kabupaten'      => 'required|string|max:120',
             'alamat_lengkap' => 'required|string',
         ], [
-            'provinsi.exists'  => 'Provinsi yang dipilih tidak terdaftar di sistem.',
-            'kabupaten.exists' => 'Kabupaten/Kota yang dipilih tidak terdaftar di sistem.',
+            'provinsi.required'  => 'Provinsi domisili wajib dipilih.',
+            'kabupaten.required' => 'Kota / Kabupaten domisili wajib dipilih.',
         ]);
 
         $birthDate = null;

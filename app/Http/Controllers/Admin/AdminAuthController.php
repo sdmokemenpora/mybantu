@@ -55,6 +55,10 @@ class AdminAuthController extends Controller
                 ])->onlyInput('email');
             }
 
+            // Pastikan tidak ada sesi lintas role (Majikan/Mitra ART) yang masih aktif
+            Auth::guard('web')->logout();
+            Auth::guard('worker')->logout();
+
             $request->session()->regenerate();
             $this->bruteForceMonitor->recordSuccess($request, $email, 'admin');
 

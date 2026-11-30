@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full">
+<html lang="id" class="h-full scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyBantu - Platform Jasa Asisten Rumah Tangga Terpercaya & Terverifikasi</title>
-    <meta name="description" content="Temukan dan pesan Asisten Rumah Tangga (ART) harian dan mingguan profesional dengan garansi sistem Rekening Bersama aman di MyBantu.">
-    
-    <!-- Fonts -->
+    <title>@yield('title', 'MyBantu — Jasa Asisten Rumah Tangga Keluarga Jabodetabek')</title>
+    <meta name="description" content="Temukan dan pesan Asisten Rumah Tangga (ART) harian maupun mingguan di Jabodetabek yang ramah, terverifikasi KTP & SKCK, dan dilindungi Rekening Bersama MyBantu.">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-mybantu-icon.png') }}">
+
+    <!-- Family-Friendly Readable Font Pairing: Quicksand (Warm Headings) + Lexend (Large, Effortless Reading) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -18,230 +19,564 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        sans: ['"Lexend"', 'system-ui', '-apple-system', 'sans-serif'],
+                        display: ['"Quicksand"', 'system-ui', 'sans-serif'],
+                        serif: ['"Quicksand"', 'system-ui', 'sans-serif'],
                     },
                     colors: {
+                        ocean: {
+                            50: '#EEF7FE',
+                            100: '#D9EEFC',
+                            200: '#B5DCFA',
+                            300: '#7EC1F4',
+                            400: '#42A0EB',
+                            500: '#1D82D4',
+                            600: '#1469B0',
+                            700: '#10558F',
+                            800: '#0E4474',
+                            900: '#0B3257',
+                            950: '#07223D',
+                        },
+                        skycanvas: '#EAF4FC',
+                        mist: {
+                            50: '#F2F8FE',
+                            100: '#E5F1FC',
+                            200: '#C8E1F5',
+                            300: '#A5CDEC',
+                        },
+                        ink: {
+                            DEFAULT: '#0B3257',
+                            muted: '#385A7C',
+                            subtle: '#5B7D9E',
+                        },
+                        sage: {
+                            50: '#ECF8F4',
+                            100: '#D2EFE6',
+                            200: '#A8DEC9',
+                            600: '#17826B',
+                            700: '#126956',
+                            800: '#0F5445',
+                        },
                         brand: {
-                            50: '#f0f7ff',
-                            100: '#e0effe',
-                            200: '#bae0fd',
-                            500: '#0284c7',
-                            600: '#0369a1',
-                            700: '#075985',
-                            900: '#0c4a6e',
+                            50: '#EEF7FE',
+                            100: '#D9EEFC',
+                            200: '#B5DCFA',
+                            500: '#1D82D4',
+                            600: '#1469B0',
+                            700: '#10558F',
+                            900: '#0B3257',
                         }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 28px -12px rgba(16, 85, 143, 0.14)',
+                        'card': '0 16px 38px -16px rgba(16, 85, 143, 0.18)',
+                        'popover': '0 20px 42px -12px rgba(11, 50, 87, 0.22)',
                     }
                 }
             }
         }
     </script>
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        html {
+            font-size: 17px;
+        }
+        @media (min-width: 1024px) {
+            html {
+                font-size: 18px;
+            }
+        }
+        body {
+            font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+            background-color: #EAF4FC;
+            color: #0B3257;
+            line-height: 1.65;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Quicksand', system-ui, sans-serif;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Rich Calming Ocean-Blue Page Banner */
+        .ocean-banner {
+            background: linear-gradient(135deg, #10558F 0%, #1672B8 52%, #248AD6 100%);
+        }
+
+        /* Smooth Slide-In Animations (Left & Right) */
+        .reveal-left,
+        .reveal-right,
+        .reveal-up {
+            opacity: 0;
+            transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+        .reveal-left {
+            transform: translateX(-56px);
+        }
+        .reveal-right {
+            transform: translateX(56px);
+        }
+        .reveal-up {
+            transform: translateY(28px);
+        }
+        .reveal-left.is-visible,
+        .reveal-right.is-visible,
+        .reveal-up.is-visible {
+            opacity: 1;
+            transform: translate(0, 0);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .reveal-left, .reveal-right, .reveal-up {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
-    
-    <!-- NAVBAR UTAMA -->
-    <header class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200/80 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                
-                @if(Auth::guard('worker')->check())
-                    @php $currentWorker = Auth::guard('worker')->user(); @endphp
-                    <!-- BRAND & LOGO (TAMPILAN ADMIN MITRA ART) -->
-                    <div class="flex items-center space-x-3">
-                        <a href="{{ route('worker.transaksi') }}" class="flex items-center space-x-2.5 group">
-                            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-emerald-700 flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform duration-200">
-                                W
-                            </div>
-                            <div class="flex flex-col">
-                                <span class="text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                                    My<span class="text-emerald-600">Bantu</span>
+<body class="bg-skycanvas text-ink antialiased flex flex-col min-h-screen text-base selection:bg-ocean-200 selection:text-ocean-950">
+
+    @php
+        $isWorker = Auth::guard('worker')->check();
+        $isUser = !$isWorker && Auth::guard('web')->check();
+        $currentWorker = $isWorker ? Auth::guard('worker')->user() : null;
+        $currentUser = $isUser ? Auth::guard('web')->user() : null;
+    @endphp
+
+    @if($isWorker && $currentWorker)
+        <!-- ====================================================================== -->
+        <!-- PANEL MITRA ART: SIDEBAR KIRI PUTIH-BIRU (GAYA PORTAL MITRA RESMI)     -->
+        <!-- ====================================================================== -->
+        <div class="min-h-screen flex bg-skycanvas">
+
+            <!-- Mobile Sidebar Backdrop -->
+            <div id="workerSidebarBackdrop"
+                 onclick="toggleWorkerSidebar()"
+                 class="fixed inset-0 z-40 bg-ocean-950/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+            <!-- Sidebar Kiri Putih-Biru -->
+            <aside id="workerSidebar"
+                   aria-label="Navigasi Panel Mitra ART"
+                   class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[276px] flex-shrink-0 bg-white border-r border-ocean-200/80 shadow-[4px_0_24px_-16px_rgba(11,50,87,0.14)] flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+                <!-- Atas: Brand MyBantu + Menu Vertikal -->
+                <div class="flex flex-col flex-1 min-h-0">
+                    <!-- Brand Header -->
+                    <div class="px-6 py-6 border-b border-ocean-100 border-t-[4px] border-t-ocean-600 flex items-center justify-between gap-3">
+                        <a href="{{ route('worker.transaksi') }}" class="flex items-center gap-3 group focus:outline-none">
+                            <img src="{{ asset('images/logo-mybantu-icon.png') }}"
+                                 alt="Logo MyBantu"
+                                 class="h-10 w-auto object-contain group-hover:scale-[1.03] transition-transform">
+                            <div class="flex flex-col leading-none">
+                                <span class="font-display text-[25px] font-bold tracking-tight text-ocean-900 leading-none">
+                                    My<span class="text-ocean-600">Bantu</span>
                                 </span>
-                                <span class="text-[10px] font-bold text-emerald-700 tracking-wider uppercase -mt-0.5 flex items-center">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span> Panel Mitra ART
-                                </span>
+                                <span class="text-xs font-semibold text-ocean-600 mt-1">Panel Mitra ART</span>
                             </div>
                         </a>
+
+                        <button type="button"
+                                onclick="toggleWorkerSidebar()"
+                                aria-label="Tutup menu samping"
+                                class="lg:hidden p-2 rounded-xl text-ink-muted hover:text-ocean-900 hover:bg-ocean-50 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
 
-                    <!-- NAV LINKS ADMIN WORKER (TANPA BERANDA, DAFTAR ART, TENTANG KAMI, KONTAK) -->
-                    <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-semibold">
-                        <a href="{{ route('worker.transaksi') }}" 
-                           class="px-3.5 py-2 rounded-xl transition flex items-center space-x-2 {{ request()->routeIs('worker.transaksi*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 shadow-2xs' : 'text-slate-600 hover:text-emerald-700 hover:bg-slate-50' }}">
-                            <span>📋</span>
+                    <!-- Menu Utama -->
+                    <nav class="flex-1 overflow-y-auto px-4 py-6 space-y-1.5">
+                        <p class="px-3 pb-2 text-xs font-semibold text-ink-subtle">Menu Utama</p>
+
+                        <a href="{{ route('worker.transaksi') }}"
+                           class="flex items-center gap-3.5 px-4 py-3.5 text-[16px] transition-colors {{ request()->routeIs('worker.transaksi*') ? 'bg-ocean-50 text-ocean-700 font-bold border-l-4 border-ocean-600 rounded-r-2xl rounded-l-md' : 'text-ink-muted hover:text-ocean-900 hover:bg-skycanvas/80 font-medium rounded-2xl' }}">
+                            <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('worker.transaksi*') ? 'text-ocean-600' : 'text-ink-subtle' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
                             <span>Transaksi</span>
                         </a>
 
-                        <a href="{{ route('worker.pendapatan') }}" 
-                           class="px-3.5 py-2 rounded-xl transition flex items-center space-x-2 {{ request()->routeIs('worker.pendapatan*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 shadow-2xs' : 'text-slate-600 hover:text-emerald-700 hover:bg-slate-50' }}">
-                            <span>💰</span>
+                        <a href="{{ route('worker.pendapatan') }}"
+                           class="flex items-center gap-3.5 px-4 py-3.5 text-[16px] transition-colors {{ request()->routeIs('worker.pendapatan*') ? 'bg-ocean-50 text-ocean-700 font-bold border-l-4 border-ocean-600 rounded-r-2xl rounded-l-md' : 'text-ink-muted hover:text-ocean-900 hover:bg-skycanvas/80 font-medium rounded-2xl' }}">
+                            <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('worker.pendapatan*') ? 'text-ocean-600' : 'text-ink-subtle' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
                             <span>Pendapatan</span>
                         </a>
 
-                        <a href="{{ route('worker.profile') }}" 
-                           class="px-3.5 py-2 rounded-xl transition flex items-center space-x-2 {{ request()->routeIs('worker.profile*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 shadow-2xs' : 'text-slate-600 hover:text-emerald-700 hover:bg-slate-50' }}">
-                            <span>⚙️</span>
-                            <span>Profil & Tarif</span>
-                        </a>
-
-                        <a href="{{ route('product.detail', $currentWorker->id) }}" target="_blank"
-                           class="px-3 py-2 rounded-xl transition flex items-center space-x-1.5 text-xs text-slate-500 hover:text-blue-600 hover:bg-slate-50"
-                           title="Buka pratinjau bagaimana majikan melihat profil Anda">
-                            <span>🌐</span>
-                            <span>Pratinjau Publik</span>
-                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        <a href="{{ route('worker.profile') }}"
+                           class="flex items-center gap-3.5 px-4 py-3.5 text-[16px] transition-colors {{ request()->routeIs('worker.profile*') ? 'bg-ocean-50 text-ocean-700 font-bold border-l-4 border-ocean-600 rounded-r-2xl rounded-l-md' : 'text-ink-muted hover:text-ocean-900 hover:bg-skycanvas/80 font-medium rounded-2xl' }}">
+                            <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('worker.profile*') ? 'text-ocean-600' : 'text-ink-subtle' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                             </svg>
+                            <span>Profil &amp; Tarif</span>
                         </a>
-                    </nav>
 
-                    <!-- ACTION BUTTONS WORKER (PROFIL PILL & LOGOUT) -->
-                    <div class="hidden sm:flex items-center space-x-3">
-                        <div class="flex items-center space-x-3 bg-slate-50 border border-slate-200/80 pl-3 pr-2 py-1.5 rounded-2xl shadow-2xs">
-                            <div class="flex items-center space-x-2">
-                                @if(!empty($currentWorker->foto_path))
-                                    <img src="{{ asset('storage/' . $currentWorker->foto_path) }}" alt="{{ $currentWorker->fullname }}" class="w-8 h-8 rounded-full object-cover border border-emerald-300">
-                                @else
-                                    <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black shadow-xs">
-                                        {{ strtoupper(substr($currentWorker->fullname, 0, 1)) }}
-                                    </div>
-                                @endif
-                                <div class="flex flex-col">
-                                    <span class="text-xs font-bold text-slate-800 leading-tight">{{ Str::limit($currentWorker->fullname, 14) }}</span>
-                                    <span class="text-[9px] font-bold text-emerald-600 uppercase flex items-center">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span> Mitra Aktif
-                                    </span>
-                                </div>
-                            </div>
-                            <form method="POST" action="{{ route('worker.logout') }}" class="inline ml-1">
-                                @csrf
-                                <button type="submit" 
-                                        title="Keluar dari panel worker"
-                                        class="text-xs bg-white hover:bg-red-50 text-slate-600 hover:text-red-600 font-bold px-3 py-1.5 rounded-xl transition border border-slate-200 hover:border-red-200 shadow-2xs">
-                                    Logout
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-
-                @else
-                    <!-- BRAND & LOGO (TAMPILAN PUBLIK / MAJIKAN) -->
-                    <div class="flex items-center space-x-3">
-                        <a href="{{ route('home') }}" class="flex items-center space-x-2.5 group">
-                            <div class="w-10 h-10 rounded-xl bg-slate-900 group-hover:bg-blue-700 flex items-center justify-center text-white font-extrabold text-xl shadow-xs transition-colors duration-150">
-                                B
-                            </div>
-                            <div class="flex flex-col">
-                                <span class="text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                                    My<span class="text-blue-700">Bantu</span>
+                        <div class="pt-4 mt-4 border-t border-ocean-100">
+                            <p class="px-3 pb-2 text-xs font-semibold text-ink-subtle">Halaman Publik</p>
+                            <a href="{{ route('product.detail', $currentWorker->id) }}"
+                               target="_blank"
+                               class="flex items-center justify-between px-4 py-3 text-[15px] font-medium text-ocean-700 hover:bg-ocean-50 rounded-2xl transition-colors">
+                                <span class="inline-flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-ocean-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <span>Lihat Profil Publik</span>
                                 </span>
-                                <span class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase -mt-0.5">Platform Jasa ART</span>
-                            </div>
+                                <svg class="w-4 h-4 text-ocean-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                            </a>
+                        </div>
+                    </nav>
+                </div>
+
+                <!-- Bawah: Kartu Profil Mitra & Tombol Keluar -->
+                <div class="p-4 border-t border-ocean-100 space-y-3 bg-white">
+                    <a href="{{ route('worker.profile') }}" class="flex items-center gap-3 p-3 rounded-2xl bg-skycanvas/80 hover:bg-ocean-50 border border-ocean-100 transition-colors">
+                        @if(!empty($currentWorker->foto_path))
+                            <img src="{{ asset('storage/' . $currentWorker->foto_path) }}"
+                                 alt="{{ $currentWorker->fullname }}"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                 class="w-11 h-11 rounded-xl object-cover border border-ocean-200 flex-shrink-0">
+                            <span style="display:none" class="w-11 h-11 rounded-xl bg-ocean-600 text-white items-center justify-center text-base font-bold flex-shrink-0">
+                                {{ strtoupper(substr($currentWorker->fullname, 0, 1)) }}
+                            </span>
+                        @else
+                            <span class="w-11 h-11 rounded-xl bg-ocean-600 text-white flex items-center justify-center text-base font-bold flex-shrink-0">
+                                {{ strtoupper(substr($currentWorker->fullname, 0, 1)) }}
+                            </span>
+                        @endif
+                        <div class="min-w-0 leading-tight">
+                            <p class="text-[15px] font-bold text-ocean-900 truncate">{{ $currentWorker->fullname }}</p>
+                            <p class="text-xs text-ink-subtle truncate mt-0.5">{{ $currentWorker->kabupaten ?? 'Mitra ART Aktif' }}</p>
+                        </div>
+                    </a>
+
+                    <form method="POST" action="{{ route('worker.logout') }}">
+                        @csrf
+                        <button type="submit"
+                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-rose-700 bg-white hover:bg-rose-50 border border-rose-200/90 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                            <span>Keluar dari Akun</span>
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- Area Kerja Kanan (Konten Panel Mitra) -->
+            <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+
+                <!-- Header Mobile/Tablet saja (Desktop bebas top bar dobel) -->
+                <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-ocean-200 px-4 h-16 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <button type="button"
+                                onclick="toggleWorkerSidebar()"
+                                aria-label="Buka menu navigasi"
+                                class="w-10 h-10 inline-flex items-center justify-center rounded-xl text-ocean-800 bg-ocean-50 hover:bg-ocean-100 border border-ocean-200 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                            </svg>
+                        </button>
+                        <a href="{{ route('worker.transaksi') }}" class="flex items-center gap-2.5">
+                            <img src="{{ asset('images/logo-mybantu-icon.png') }}" alt="Logo MyBantu" class="h-8 w-auto object-contain">
+                            <span class="font-display text-xl font-bold text-ocean-900">My<span class="text-ocean-600">Bantu</span></span>
                         </a>
                     </div>
 
-                    <!-- NAV LINKS (DESKTOP PUBLIK) -->
-                    <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-semibold text-slate-600">
-                        <a href="{{ route('home') }}" 
-                           class="px-3.5 py-2 rounded-lg transition-colors {{ request()->routeIs('home') ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:text-blue-600 hover:bg-slate-50' }}">
-                            Beranda
-                        </a>
-                        <a href="{{ route('product') }}" 
-                           class="px-3.5 py-2 rounded-lg transition-colors {{ request()->routeIs('product*') ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:text-blue-600 hover:bg-slate-50' }}">
-                            Daftar ART
-                        </a>
-                        <a href="{{ route('about') }}" 
-                           class="px-3.5 py-2 rounded-lg transition-colors {{ request()->routeIs('about') ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:text-blue-600 hover:bg-slate-50' }}">
-                            Tentang Kami
-                        </a>
-                        <a href="{{ route('contact') }}" 
-                           class="px-3.5 py-2 rounded-lg transition-colors {{ request()->routeIs('contact') ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:text-blue-600 hover:bg-slate-50' }}">
-                            Kontak & Bantuan
-                        </a>
-                    </nav>
-
-                    <!-- ACTION BUTTONS (MAJIKAN / GUEST) -->
-                    <div class="hidden sm:flex items-center space-x-3">
-                        @if(Auth::guard('web')->check())
-                            @php $currentUser = Auth::guard('web')->user(); @endphp
-                            <!-- Majikan Navigation Links -->
-                            <a href="{{ route('transaksi') }}" 
-                               class="inline-flex items-center text-sm font-bold {{ request()->routeIs('transaksi*') ? 'text-blue-600 bg-blue-50' : 'text-slate-700 hover:text-blue-600 hover:bg-slate-50' }} px-3.5 py-2 rounded-xl transition">
-                                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                                </svg>
-                                Pesanan Saya
-                            </a>
-
-                            <a href="{{ route('user.profile') }}" 
-                               class="inline-flex items-center text-sm font-bold {{ request()->routeIs('user.profile*') ? 'text-blue-600 bg-blue-50' : 'text-slate-700 hover:text-blue-600 hover:bg-slate-50' }} px-3.5 py-2 rounded-xl transition">
-                                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                                </svg>
-                                Profil Saya
-                            </a>
-
-                            <div class="flex items-center space-x-3 border-l pl-4 border-slate-200">
-                                <div class="flex items-center space-x-2">
-                                    @if(!empty($currentUser->foto_path))
-                                        <img src="{{ asset('storage/' . $currentUser->foto_path) }}" alt="{{ $currentUser->name }}" class="w-8 h-8 rounded-full object-cover border border-blue-200">
-                                    @else
-                                        <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-xs">
-                                            {{ strtoupper(substr($currentUser->name, 0, 1)) }}
-                                        </div>
-                                    @endif
-                                    <div class="flex flex-col">
-                                        <span class="text-xs font-bold text-slate-800 leading-tight">{{ Str::limit($currentUser->name, 12) }}</span>
-                                        <span class="text-[10px] text-emerald-600 font-extrabold">Saldo: Rp {{ number_format($currentUser->saldo ?? 0, 0, ',', '.') }}</span>
-                                    </div>
-                                </div>
-                                <form method="POST" action="{{ route('logout') }}" class="inline">
-                                    @csrf
-                                    <button type="submit" 
-                                            title="Keluar dari akun"
-                                            class="text-xs bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 font-bold px-2.5 py-1.5 rounded-lg transition border border-slate-200/80 hover:border-red-200">
-                                        Logout
-                                    </button>
-                                </form>
-                            </div>
-
+                    <a href="{{ route('worker.profile') }}" class="flex items-center gap-2">
+                        @if(!empty($currentWorker->foto_path))
+                            <img src="{{ asset('storage/' . $currentWorker->foto_path) }}" alt="{{ $currentWorker->fullname }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-9 h-9 rounded-full object-cover border border-ocean-200">
+                            <span style="display:none" class="w-9 h-9 rounded-full bg-ocean-600 text-white items-center justify-center text-sm font-bold">{{ strtoupper(substr($currentWorker->fullname, 0, 1)) }}</span>
                         @else
-                            <!-- Guest Action Cluster: Clean hierarchy (Link Mitra, Masuk, Daftar) -->
-                            <div class="flex items-center space-x-2.5">
-                                <a href="{{ route('register.seller') }}"
-                                   class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 px-3 py-2 rounded-lg transition-colors duration-150">
-                                    Jadi Mitra ART
-                                </a>
+                            <span class="w-9 h-9 rounded-full bg-ocean-600 text-white flex items-center justify-center text-sm font-bold">{{ strtoupper(substr($currentWorker->fullname, 0, 1)) }}</span>
+                        @endif
+                    </a>
+                </header>
 
-                                <div class="h-4 w-px bg-slate-200"></div>
+                <!-- FLASH NOTIFICATIONS (PANEL MITRA) -->
+                @if(session('success') || session('error'))
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 w-full">
+                        @if(session('success'))
+                            <div class="flex items-start justify-between gap-3 p-4 rounded-2xl bg-sage-50 border border-sage-200 text-sage-800 text-sm shadow-soft" role="alert">
+                                <div class="flex items-start gap-3">
+                                    <svg class="w-5 h-5 text-sage-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <p class="leading-relaxed">{{ session('success') }}</p>
+                                </div>
+                                <button type="button" onclick="this.parentElement.remove()" class="text-sage-700/70 hover:text-sage-900 p-1" aria-label="Tutup notifikasi">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                        @endif
 
-                                <a href="{{ route('login') }}"
-                                   class="text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 px-3.5 py-2 rounded-lg transition-colors duration-150">
-                                    Masuk
-                                </a>
-
-                                <a href="{{ route('register') }}"
-                                   class="text-xs font-bold text-white bg-slate-900 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors duration-150 shadow-xs">
-                                    Daftar Majikan
-                                </a>
+                        @if(session('error'))
+                            <div class="flex items-start justify-between gap-3 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm shadow-soft" role="alert">
+                                <div class="flex items-start gap-3">
+                                    <svg class="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <p class="leading-relaxed">{{ session('error') }}</p>
+                                </div>
+                                <button type="button" onclick="this.parentElement.remove()" class="text-rose-700/70 hover:text-rose-900 p-1" aria-label="Tutup notifikasi">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
                             </div>
                         @endif
                     </div>
                 @endif
 
-                <!-- MOBILE HAMBURGER BUTTON -->
-                <div class="flex md:hidden items-center space-x-2">
-                    <button type="button" 
-                            id="mobileMenuBtn" 
-                            onclick="toggleMobileMenu()" 
-                            class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            aria-label="Toggle navigation menu">
-                        <svg class="w-6 h-6" id="hamburgerIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                <!-- MAIN CONTENT (PANEL MITRA) -->
+                <main class="flex-1">
+                    @yield('content')
+                </main>
+
+                <!-- FOOTER RINGKAS PANEL MITRA -->
+                <footer class="border-t border-ocean-200/70 bg-white/70 px-6 py-4 mt-10">
+                    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-subtle">
+                        <p>&copy; {{ date('Y') }} MyBantu Indonesia &middot; Panel Mitra Asisten Rumah Tangga</p>
+                        <p>Bantuan Mitra: <span class="font-semibold text-ocean-700">bantuan@mybantu.id</span></p>
+                    </div>
+                </footer>
+
+            </div>
+        </div>
+    @else
+    <!-- ====================================================================== -->
+    <!-- UNIFIED SINGLE-BAR STICKY NAVBAR (PUBLIK & MAJIKAN — BIRU LAUT PENUH)  -->
+    <!-- ====================================================================== -->
+    <header class="sticky top-0 z-50 bg-gradient-to-r from-ocean-800 via-ocean-700 to-ocean-600 text-white border-b border-ocean-900/20 shadow-[0_10px_28px_-14px_rgba(11,50,87,0.45)]">
+        <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10">
+            <div class="flex items-center justify-between h-[88px] gap-6">
+
+                <!-- KIRI: LOGO MYBANTU + MENU NAVIGASI GARIS BAWAH TEGAS -->
+                <div class="flex items-center gap-7 lg:gap-10 h-full min-w-0">
+                    <a href="{{ $isWorker ? route('worker.transaksi') : route('home') }}"
+                       class="flex items-center gap-3.5 group flex-shrink-0 focus:outline-none">
+                        <span class="bg-white rounded-2xl px-2.5 py-2 shadow-soft inline-flex items-center justify-center group-hover:scale-[1.03] transition-transform">
+                            <img src="{{ asset('images/logo-mybantu-icon.png') }}"
+                                 alt="Logo MyBantu"
+                                 class="h-8 w-auto object-contain">
+                        </span>
+                        <div class="flex flex-col leading-none">
+                            <span class="font-display text-[28px] font-bold tracking-tight text-white leading-none">
+                                My<span class="text-ocean-200">Bantu</span>
+                            </span>
+                            @if($isWorker)
+                                <span class="text-xs font-semibold text-ocean-100 mt-1 tracking-wide">Panel Mitra ART</span>
+                            @endif
+                        </div>
+                    </a>
+
+                    <span class="hidden lg:inline-block h-8 w-px bg-white/25 flex-shrink-0" aria-hidden="true"></span>
+
+                    <!-- DESKTOP NAV LINKS (TEKS PUTIH BESAR 18PX, GARIS BAWAH 4PX, TANPA PIL) -->
+                    <nav aria-label="Menu Navigasi Utama" class="hidden lg:flex items-center gap-8 h-full text-[18px]">
+                        @if($isWorker && $currentWorker)
+                            <a href="{{ route('worker.transaksi') }}"
+                               class="h-full inline-flex items-center gap-2.5 border-b-[4px] whitespace-nowrap transition-colors {{ request()->routeIs('worker.transaksi*') ? 'border-white text-white font-bold' : 'border-transparent text-ocean-100/90 hover:text-white hover:border-white/40 font-medium' }}">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                                <span>Transaksi</span>
+                            </a>
+
+                            <a href="{{ route('worker.pendapatan') }}"
+                               class="h-full inline-flex items-center gap-2.5 border-b-[4px] whitespace-nowrap transition-colors {{ request()->routeIs('worker.pendapatan*') ? 'border-white text-white font-bold' : 'border-transparent text-ocean-100/90 hover:text-white hover:border-white/40 font-medium' }}">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>Pendapatan</span>
+                            </a>
+
+                            <a href="{{ route('worker.profile') }}"
+                               class="h-full inline-flex items-center gap-2.5 border-b-[4px] whitespace-nowrap transition-colors {{ request()->routeIs('worker.profile*') ? 'border-white text-white font-bold' : 'border-transparent text-ocean-100/90 hover:text-white hover:border-white/40 font-medium' }}">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                                <span>Profil &amp; Tarif</span>
+                            </a>
+                        @else
+                            <a href="{{ route('home') }}"
+                               class="h-full inline-flex items-center border-b-[4px] whitespace-nowrap transition-colors {{ request()->routeIs('home') ? 'border-white text-white font-bold' : 'border-transparent text-ocean-100/90 hover:text-white hover:border-white/40 font-medium' }}">
+                                Beranda
+                            </a>
+
+                            <a href="{{ route('product') }}"
+                               class="h-full inline-flex items-center border-b-[4px] whitespace-nowrap transition-colors {{ request()->routeIs('product*') ? 'border-white text-white font-bold' : 'border-transparent text-ocean-100/90 hover:text-white hover:border-white/40 font-medium' }}">
+                                Cari ART
+                            </a>
+
+                            <a href="{{ route('about') }}"
+                               class="h-full inline-flex items-center border-b-[4px] whitespace-nowrap transition-colors {{ request()->routeIs('about') ? 'border-white text-white font-bold' : 'border-transparent text-ocean-100/90 hover:text-white hover:border-white/40 font-medium' }}">
+                                Cara Kerja
+                            </a>
+
+                            <a href="{{ route('contact') }}"
+                               class="h-full inline-flex items-center border-b-[4px] whitespace-nowrap transition-colors {{ request()->routeIs('contact') ? 'border-white text-white font-bold' : 'border-transparent text-ocean-100/90 hover:text-white hover:border-white/40 font-medium' }}">
+                                Bantuan
+                            </a>
+
+                            @if($isUser)
+                                <a href="{{ route('transaksi') }}"
+                                   class="h-full inline-flex items-center border-b-[4px] whitespace-nowrap transition-colors {{ request()->routeIs('transaksi*') ? 'border-white text-white font-bold' : 'border-transparent text-ocean-100/90 hover:text-white hover:border-white/40 font-medium' }}">
+                                    Pesanan Saya
+                                </a>
+                            @endif
+                        @endif
+                    </nav>
+                </div>
+
+                <!-- KANAN: AKUN / LOGIN-DAFTAR (KONTRAS TINGGI, SELALU TERLIHAT) -->
+                <div class="hidden lg:flex items-center gap-5 flex-shrink-0">
+                    @if($isWorker && $currentWorker)
+                        <!-- Dropdown Profil Mitra ART -->
+                        <div class="relative" data-dropdown-container>
+                            <button type="button"
+                                    onclick="toggleAccountDropdown('workerAccountMenu')"
+                                    aria-expanded="false"
+                                    class="flex items-center gap-3.5 px-3 py-2 rounded-2xl hover:bg-white/15 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+                                @if(!empty($currentWorker->foto_path))
+                                    <img src="{{ asset('storage/' . $currentWorker->foto_path) }}"
+                                         alt="{{ $currentWorker->fullname }}"
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                         class="w-11 h-11 rounded-full object-cover border-2 border-white/75">
+                                    <span style="display:none" class="w-11 h-11 rounded-full bg-white text-ocean-800 items-center justify-center text-base font-bold">
+                                        {{ strtoupper(substr($currentWorker->fullname, 0, 1)) }}
+                                    </span>
+                                @else
+                                    <span class="w-11 h-11 rounded-full bg-white text-ocean-800 flex items-center justify-center text-base font-bold">
+                                        {{ strtoupper(substr($currentWorker->fullname, 0, 1)) }}
+                                    </span>
+                                @endif
+                                <div class="text-left leading-tight">
+                                    <span class="block text-[16px] font-semibold text-white max-w-[180px] truncate">{{ $currentWorker->fullname }}</span>
+                                    <span class="block text-[13px] text-ocean-100 max-w-[180px] truncate">{{ $currentWorker->kabupaten ?? 'Mitra ART Aktif' }}</span>
+                                </div>
+                                <svg class="w-4 h-4 text-ocean-100 ml-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <div id="workerAccountMenu" class="hidden absolute right-0 mt-2.5 w-64 bg-white rounded-2xl border border-ocean-200 shadow-popover py-2 z-50 text-ocean-900">
+                                <div class="px-4 py-3 border-b border-ocean-100">
+                                    <p class="text-sm font-semibold text-ocean-900 truncate">{{ $currentWorker->fullname }}</p>
+                                    <p class="text-xs text-ink-subtle truncate mt-0.5">{{ $currentWorker->email }}</p>
+                                </div>
+                                <div class="py-1 text-sm">
+                                    <a href="{{ route('worker.transaksi') }}" class="block px-4 py-2.5 text-ink-muted hover:text-ocean-900 hover:bg-ocean-50 transition-colors">Transaksi Masuk</a>
+                                    <a href="{{ route('worker.pendapatan') }}" class="block px-4 py-2.5 text-ink-muted hover:text-ocean-900 hover:bg-ocean-50 transition-colors">Rekap Pendapatan</a>
+                                    <a href="{{ route('worker.profile') }}" class="block px-4 py-2.5 text-ink-muted hover:text-ocean-900 hover:bg-ocean-50 transition-colors">Profil &amp; Tarif</a>
+                                    <a href="{{ route('product.detail', $currentWorker->id) }}" target="_blank" class="flex items-center justify-between px-4 py-2.5 text-ocean-700 font-medium hover:bg-ocean-50 transition-colors">
+                                        <span>Lihat Profil Publik</span>
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    </a>
+                                </div>
+                                <div class="border-t border-ocean-100 pt-1">
+                                    <form method="POST" action="{{ route('worker.logout') }}">
+                                        @csrf
+                                        <button type="submit" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 transition-colors">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                            </svg>
+                                            <span>Keluar dari Akun</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    @elseif($isUser && $currentUser)
+                        <!-- Dropdown Profil Majikan -->
+                        <div class="relative" data-dropdown-container>
+                            <button type="button"
+                                    onclick="toggleAccountDropdown('userAccountMenu')"
+                                    aria-expanded="false"
+                                    class="flex items-center gap-3.5 px-3 py-2 rounded-2xl hover:bg-white/15 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+                                @if(!empty($currentUser->foto_path))
+                                    <img src="{{ asset('storage/' . $currentUser->foto_path) }}"
+                                         alt="{{ $currentUser->name }}"
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                         class="w-11 h-11 rounded-full object-cover border-2 border-white/75">
+                                    <span style="display:none" class="w-11 h-11 rounded-full bg-white text-ocean-800 items-center justify-center text-base font-bold">
+                                        {{ strtoupper(substr($currentUser->name, 0, 1)) }}
+                                    </span>
+                                @else
+                                    <span class="w-11 h-11 rounded-full bg-white text-ocean-800 flex items-center justify-center text-base font-bold">
+                                        {{ strtoupper(substr($currentUser->name, 0, 1)) }}
+                                    </span>
+                                @endif
+                                <div class="text-left leading-tight">
+                                    <span class="block text-[16px] font-semibold text-white max-w-[175px] truncate">{{ $currentUser->name }}</span>
+                                    <span class="block text-[13px] font-medium text-ocean-100 tabular-nums">Saldo: Rp {{ number_format($currentUser->saldo ?? 0, 0, ',', '.') }}</span>
+                                </div>
+                                <svg class="w-4 h-4 text-ocean-100 ml-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <div id="userAccountMenu" class="hidden absolute right-0 mt-2.5 w-64 bg-white rounded-2xl border border-ocean-200 shadow-popover py-2 z-50 text-ocean-900">
+                                <div class="px-4 py-3 border-b border-ocean-100">
+                                    <p class="text-sm font-semibold text-ocean-900 truncate">{{ $currentUser->name }}</p>
+                                    <div class="flex items-center justify-between mt-1.5 text-xs">
+                                        <span class="text-ink-subtle">Saldo Akun</span>
+                                        <span class="font-semibold text-sage-700 tabular-nums">Rp {{ number_format($currentUser->saldo ?? 0, 0, ',', '.') }}</span>
+                                    </div>
+                                </div>
+                                <div class="py-1 text-sm">
+                                    <a href="{{ route('transaksi') }}" class="block px-4 py-2.5 text-ink-muted hover:text-ocean-900 hover:bg-ocean-50 transition-colors">Pesanan Saya</a>
+                                    <a href="{{ route('user.profile') }}" class="block px-4 py-2.5 text-ink-muted hover:text-ocean-900 hover:bg-ocean-50 transition-colors">Profil Saya</a>
+                                </div>
+                                <div class="border-t border-ocean-100 pt-1">
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 transition-colors">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                            </svg>
+                                            <span>Keluar dari Akun</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    @else
+                        <!-- Guest Actions (Bersih, Tegas, Kontras Tinggi) -->
+                        <a href="{{ route('register.seller') }}"
+                           class="text-[16px] font-medium text-ocean-100 hover:text-white whitespace-nowrap transition-colors">
+                            Gabung Mitra ART
+                        </a>
+                        <span class="h-6 w-px bg-white/25" aria-hidden="true"></span>
+                        <a href="{{ route('login') }}"
+                           class="text-[16px] font-semibold text-white hover:text-ocean-100 px-2.5 py-2 whitespace-nowrap transition-colors">
+                            Masuk
+                        </a>
+                        <a href="{{ route('register') }}"
+                           class="inline-flex items-center justify-center text-[16px] font-bold text-ocean-800 bg-white hover:bg-ocean-50 px-5 py-2.5 rounded-xl shadow-soft whitespace-nowrap transition-colors">
+                            Daftar Majikan
+                        </a>
+                    @endif
+                </div>
+
+                <!-- MOBILE / TABLET MENU BUTTON -->
+                <div class="flex lg:hidden items-center">
+                    <button type="button"
+                            id="mobileMenuBtn"
+                            onclick="toggleMobileMenu()"
+                            class="w-11 h-11 inline-flex items-center justify-center rounded-xl text-white bg-white/15 hover:bg-white/25 border border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 transition-colors"
+                            aria-label="Buka menu navigasi">
+                        <svg class="w-6 h-6" id="hamburgerIcon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
                         </svg>
-                        <svg class="w-6 h-6 hidden" id="closeIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        <svg class="w-6 h-6 hidden" id="closeIcon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
@@ -249,286 +584,268 @@
             </div>
         </div>
 
-        <!-- MOBILE MENU DRAWER -->
-        <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-3">
-            @if(Auth::guard('worker')->check())
-                @php $mobWorker = Auth::guard('worker')->user(); @endphp
-                <!-- Worker Admin Profile Card -->
-                <div class="flex items-center justify-between py-2.5 px-3 bg-emerald-50 rounded-2xl border border-emerald-200">
-                    <div class="flex items-center space-x-2.5">
-                        @if(!empty($mobWorker->foto_path))
-                            <img src="{{ asset('storage/' . $mobWorker->foto_path) }}" alt="{{ $mobWorker->fullname }}" class="w-9 h-9 rounded-full object-cover border border-emerald-300">
+        <!-- MOBILE / TABLET NAVIGATION DRAWER -->
+        <div id="mobileMenu" class="hidden lg:hidden border-t border-ocean-200 bg-white text-ocean-900 px-4 pt-4 pb-6 space-y-4 shadow-popover">
+            @if($isWorker && $currentWorker)
+                <div class="flex items-center justify-between p-4 bg-ocean-50 rounded-2xl border border-ocean-200">
+                    <div class="flex items-center gap-3 min-w-0">
+                        @if(!empty($currentWorker->foto_path))
+                            <img src="{{ asset('storage/' . $currentWorker->foto_path) }}" alt="{{ $currentWorker->fullname }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-11 h-11 rounded-full object-cover border border-ocean-200">
+                            <span style="display:none" class="w-11 h-11 rounded-full bg-ocean-600 text-white items-center justify-center text-base font-bold">{{ strtoupper(substr($currentWorker->fullname, 0, 1)) }}</span>
                         @else
-                            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">
-                                {{ strtoupper(substr($mobWorker->fullname, 0, 1)) }}
-                            </div>
+                            <span class="w-11 h-11 rounded-full bg-ocean-600 text-white flex items-center justify-center text-base font-bold">{{ strtoupper(substr($currentWorker->fullname, 0, 1)) }}</span>
                         @endif
-                        <div class="flex flex-col">
-                            <span class="text-xs font-bold text-slate-900">{{ $mobWorker->fullname }}</span>
-                            <span class="text-[10px] font-bold text-emerald-700 uppercase flex items-center">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span> Panel Mitra ART
-                            </span>
+                        <div class="min-w-0">
+                            <p class="text-base font-semibold text-ocean-900 truncate">{{ $currentWorker->fullname }}</p>
+                            <p class="text-xs text-ocean-700">{{ $currentWorker->kabupaten ?? 'Panel Mitra ART' }}</p>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('worker.logout') }}">
                         @csrf
-                        <button type="submit" class="text-xs text-red-600 font-bold bg-white px-3 py-1.5 rounded-xl border border-red-200 shadow-2xs">Logout</button>
+                        <button type="submit" class="text-sm font-semibold text-rose-700 bg-white px-3.5 py-2 rounded-xl border border-rose-200">Keluar</button>
                     </form>
                 </div>
 
-                <!-- Worker Admin Links (TANPA BERANDA, DAFTAR ART, TENTANG KAMI, KONTAK) -->
-                <div class="space-y-1 pt-1">
-                    <a href="{{ route('worker.transaksi') }}" 
-                       class="flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold {{ request()->routeIs('worker.transaksi*') ? 'bg-emerald-100 text-emerald-800' : 'text-slate-700 hover:bg-slate-50' }}">
-                        <span>📋</span>
-                        <span>Transaksi Masuk</span>
-                    </a>
-                    <a href="{{ route('worker.pendapatan') }}" 
-                       class="flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold {{ request()->routeIs('worker.pendapatan*') ? 'bg-emerald-100 text-emerald-800' : 'text-slate-700 hover:bg-slate-50' }}">
-                        <span>💰</span>
-                        <span>Rekap Pendapatan</span>
-                    </a>
-                    <a href="{{ route('worker.profile') }}" 
-                       class="flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold {{ request()->routeIs('worker.profile*') ? 'bg-emerald-100 text-emerald-800' : 'text-slate-700 hover:bg-slate-50' }}">
-                        <span>⚙️</span>
-                        <span>Pengaturan Profil & Tarif</span>
-                    </a>
-                    <a href="{{ route('product.detail', $mobWorker->id) }}" target="_blank" 
-                       class="flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">
-                        <span>🌐</span>
-                        <span>Lihat Profil Publik &rarr;</span>
+                <div class="space-y-1 text-base">
+                    <a href="{{ route('worker.transaksi') }}" class="block px-4 py-3 rounded-xl font-medium {{ request()->routeIs('worker.transaksi*') ? 'bg-ocean-100 text-ocean-800 font-semibold' : 'text-ink-muted hover:bg-ocean-50' }}">Transaksi</a>
+                    <a href="{{ route('worker.pendapatan') }}" class="block px-4 py-3 rounded-xl font-medium {{ request()->routeIs('worker.pendapatan*') ? 'bg-ocean-100 text-ocean-800 font-semibold' : 'text-ink-muted hover:bg-ocean-50' }}">Pendapatan</a>
+                    <a href="{{ route('worker.profile') }}" class="block px-4 py-3 rounded-xl font-medium {{ request()->routeIs('worker.profile*') ? 'bg-ocean-100 text-ocean-800 font-semibold' : 'text-ink-muted hover:bg-ocean-50' }}">Profil &amp; Tarif</a>
+                    <a href="{{ route('product.detail', $currentWorker->id) }}" target="_blank" class="flex items-center justify-between px-4 py-3 rounded-xl text-ocean-700 font-medium hover:bg-ocean-50">
+                        <span>Lihat Profil Publik</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                     </a>
                 </div>
-
             @else
-                <!-- Public Menu untuk Majikan / Guest -->
-                <div class="space-y-1">
-                    <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('home') ? 'bg-blue-50 text-blue-700' : 'text-slate-700' }}">Beranda</a>
-                    <a href="{{ route('product') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('product*') ? 'bg-blue-50 text-blue-700' : 'text-slate-700' }}">Daftar ART</a>
-                    <a href="{{ route('about') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('about') ? 'bg-blue-50 text-blue-700' : 'text-slate-700' }}">Tentang Kami</a>
-                    <a href="{{ route('contact') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('contact') ? 'bg-blue-50 text-blue-700' : 'text-slate-700' }}">Kontak & Bantuan</a>
+                <div class="space-y-1 text-base">
+                    <a href="{{ route('home') }}" class="block px-4 py-3 rounded-xl font-medium {{ request()->routeIs('home') ? 'bg-ocean-100 text-ocean-800 font-semibold' : 'text-ink-muted hover:bg-ocean-50' }}">Beranda</a>
+                    <a href="{{ route('product') }}" class="block px-4 py-3 rounded-xl font-medium {{ request()->routeIs('product*') ? 'bg-ocean-100 text-ocean-800 font-semibold' : 'text-ink-muted hover:bg-ocean-50' }}">Cari ART</a>
+                    <a href="{{ route('about') }}" class="block px-4 py-3 rounded-xl font-medium {{ request()->routeIs('about') ? 'bg-ocean-100 text-ocean-800 font-semibold' : 'text-ink-muted hover:bg-ocean-50' }}">Cara Kerja &amp; Rekber</a>
+                    <a href="{{ route('contact') }}" class="block px-4 py-3 rounded-xl font-medium {{ request()->routeIs('contact') ? 'bg-ocean-100 text-ocean-800 font-semibold' : 'text-ink-muted hover:bg-ocean-50' }}">Bantuan</a>
                 </div>
 
-                <div class="border-t border-slate-100 pt-3 space-y-2">
-                    @if(Auth::guard('web')->check())
-                        @php $mobUser = Auth::guard('web')->user(); @endphp
-                        <div class="flex items-center justify-between py-2 px-3 bg-slate-50 rounded-xl border border-slate-200">
-                            <div class="flex items-center space-x-2.5">
-                                @if(!empty($mobUser->foto_path))
-                                    <img src="{{ asset('storage/' . $mobUser->foto_path) }}" alt="{{ $mobUser->name }}" class="w-8 h-8 rounded-full object-cover">
+                <div class="border-t border-ocean-100 pt-4 space-y-3">
+                    @if($isUser && $currentUser)
+                        <div class="flex items-center justify-between p-4 bg-ocean-50 rounded-2xl border border-ocean-200">
+                            <div class="flex items-center gap-3 min-w-0">
+                                @if(!empty($currentUser->foto_path))
+                                    <img src="{{ asset('storage/' . $currentUser->foto_path) }}" alt="{{ $currentUser->name }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-10 h-10 rounded-full object-cover">
+                                    <span style="display:none" class="w-10 h-10 rounded-full bg-ocean-600 text-white items-center justify-center text-sm font-bold">{{ strtoupper(substr($currentUser->name, 0, 1)) }}</span>
                                 @else
-                                    <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
-                                        {{ strtoupper(substr($mobUser->name, 0, 1)) }}
-                                    </div>
+                                    <span class="w-10 h-10 rounded-full bg-ocean-600 text-white flex items-center justify-center text-sm font-bold">{{ strtoupper(substr($currentUser->name, 0, 1)) }}</span>
                                 @endif
-                                <div class="flex flex-col">
-                                    <span class="text-xs font-bold text-slate-800">{{ $mobUser->name }}</span>
-                                    <span class="text-[10px] text-emerald-600 font-extrabold">Saldo: Rp {{ number_format($mobUser->saldo ?? 0, 0, ',', '.') }}</span>
+                                <div class="min-w-0">
+                                    <p class="text-base font-semibold text-ocean-900 truncate">{{ $currentUser->name }}</p>
+                                    <p class="text-xs font-medium text-sage-700 tabular-nums">Saldo: Rp {{ number_format($currentUser->saldo ?? 0, 0, ',', '.') }}</p>
                                 </div>
                             </div>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="text-xs text-red-600 font-bold bg-white px-2.5 py-1 rounded-lg border border-red-200">Logout</button>
+                                <button type="submit" class="text-sm font-semibold text-rose-700 bg-white px-3.5 py-2 rounded-xl border border-rose-200">Keluar</button>
                             </form>
                         </div>
-                        <div class="grid grid-cols-2 gap-2 pt-1 text-center text-xs font-bold">
-                            <a href="{{ route('transaksi') }}" class="py-2.5 bg-blue-50 text-blue-700 rounded-xl">Pesanan Saya</a>
-                            <a href="{{ route('user.profile') }}" class="py-2.5 bg-slate-100 text-slate-700 rounded-xl">Profil Saya</a>
+                        <div class="grid grid-cols-2 gap-2.5 text-center text-base font-medium">
+                            <a href="{{ route('transaksi') }}" class="py-3 bg-ocean-100 text-ocean-800 rounded-xl">Pesanan Saya</a>
+                            <a href="{{ route('user.profile') }}" class="py-3 bg-mist-100 text-ocean-900 rounded-xl">Profil Saya</a>
                         </div>
-
                     @else
-                        <!-- Mobile Role Mockup Card: Jalur Majikan & Jalur Mitra ART -->
-                        <div class="space-y-2.5 pt-1">
-                            <!-- Card Mockup 1: Majikan -->
-                            <div class="bg-gradient-to-br from-blue-50/70 via-white to-slate-50 border border-blue-200/80 rounded-2xl p-3.5 shadow-2xs space-y-2.5">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center space-x-2.5">
-                                        <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm font-black shadow-xs">
-                                            👨‍💼
-                                        </div>
-                                        <div>
-                                            <span class="text-xs font-extrabold text-slate-900 block leading-tight">Untuk Majikan</span>
-                                            <span class="text-[10px] text-slate-500 block leading-tight">Pesan ART bergaransi rekber resmi</span>
-                                        </div>
-                                    </div>
-                                    <span class="text-[9px] font-bold text-blue-700 bg-blue-100/70 px-2 py-0.5 rounded-full">Pemberi Kerja</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2 pt-0.5">
-                                    <a href="{{ route('register') }}" 
-                                       class="text-center text-xs font-extrabold text-white bg-blue-600 hover:bg-blue-700 py-2.5 px-2 rounded-xl transition shadow-xs">
-                                        Daftar Majikan
-                                    </a>
-                                    <a href="{{ route('login', ['role' => 'user']) }}" 
-                                       class="text-center text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 py-2.5 px-2 rounded-xl transition">
-                                        Masuk Majikan
-                                    </a>
-                                </div>
-                            </div>
-
-                            <!-- Card Mockup 2: Mitra ART -->
-                            <div class="bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50 border border-emerald-200/80 rounded-2xl p-3.5 shadow-2xs space-y-2.5">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <span class="text-xs font-bold text-slate-900 block leading-tight">Untuk Mitra ART</span>
-                                        <span class="text-[11px] text-slate-500 block leading-tight mt-0.5">Upah bersih 85% diterima langsung ke rekening</span>
-                                    </div>
-                                    <span class="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">
-                                        Mitra ART
-                                    </span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2 pt-0.5">
-                                    <a href="{{ route('register.seller') }}" 
-                                       class="text-center text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 py-2.5 px-2 rounded-xl transition shadow-xs">
-                                        Gabung Mitra ART
-                                    </a>
-                                    <a href="{{ route('login', ['role' => 'worker']) }}" 
-                                       class="text-center text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 py-2.5 px-2 rounded-xl transition">
-                                        Masuk Panel ART
-                                    </a>
-                                </div>
-                            </div>
+                        <div class="grid grid-cols-2 gap-2.5 text-base">
+                            <a href="{{ route('login') }}" class="text-center font-semibold text-ocean-900 bg-ocean-50 hover:bg-ocean-100 border border-ocean-200 py-3 rounded-xl transition-colors">Masuk</a>
+                            <a href="{{ route('register') }}" class="text-center font-semibold text-white bg-ocean-600 hover:bg-ocean-700 py-3 rounded-xl transition-colors">Daftar Majikan</a>
                         </div>
+                        <a href="{{ route('register.seller') }}" class="block text-center text-base font-semibold text-ocean-700 bg-ocean-50 hover:bg-ocean-100 border border-ocean-200 py-3 rounded-xl transition-colors">
+                            Ingin bekerja? Gabung Mitra ART
+                        </a>
                     @endif
                 </div>
             @endif
         </div>
     </header>
 
-    <!-- NOTIFIKASI FLASH MESSAGE (SUCCESS & ERROR) -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
-        @if(session('success'))
-            <div class="flex items-center p-4 mb-4 text-sm text-emerald-800 rounded-2xl bg-emerald-50 border border-emerald-200 shadow-xs" role="alert">
-                <svg class="flex-shrink-0 inline w-5 h-5 mr-3 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                </svg>
-                <div class="font-medium">
-                    {{ session('success') }}
+    <!-- FLASH NOTIFICATIONS -->
+    @if(session('success') || session('error'))
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5 w-full">
+            @if(session('success'))
+                <div class="flex items-start justify-between gap-3 p-4 rounded-2xl bg-sage-50 border border-sage-200 text-sage-800 text-sm shadow-soft" role="alert">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-sage-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p class="leading-relaxed">{{ session('success') }}</p>
+                    </div>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-sage-700/70 hover:text-sage-900 p-1" aria-label="Tutup notifikasi">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
-            </div>
-        @endif
+            @endif
 
-        @if(session('error'))
-            <div class="flex items-center p-4 mb-4 text-sm text-rose-800 rounded-2xl bg-rose-50 border border-rose-200 shadow-xs" role="alert">
-                <svg class="flex-shrink-0 inline w-5 h-5 mr-3 text-rose-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                </svg>
-                <div class="font-medium">
-                    {{ session('error') }}
+            @if(session('error'))
+                <div class="flex items-start justify-between gap-3 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm shadow-soft" role="alert">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p class="leading-relaxed">{{ session('error') }}</p>
+                    </div>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-rose-700/70 hover:text-rose-900 p-1" aria-label="Tutup notifikasi">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
-            </div>
-        @endif
-    </div>
+            @endif
+        </div>
+    @endif
 
     <!-- MAIN CONTENT -->
     <main class="flex-1">
         @yield('content')
     </main>
 
-    <!-- FOOTER RESMI MYBANTU -->
-    <footer class="bg-slate-900 text-slate-300 pt-16 pb-8 border-t border-slate-800 mt-20">
+    <!-- DEEP OCEAN ANCHOR FOOTER -->
+    <footer class="bg-ocean-900 text-ocean-100/90 pt-16 pb-10 mt-20 border-t-4 border-ocean-600">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
-                
-                <!-- Brand Info -->
-                <div class="space-y-4 md:col-span-1">
-                    <div class="flex items-center space-x-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-blue-500/20">
-                            B
-                        </div>
-                        <span class="text-xl font-extrabold text-white tracking-tight">
-                            My<span class="text-blue-400">Bantu</span>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/15">
+
+                <!-- Brand Narrative -->
+                <div class="md:col-span-4 space-y-4">
+                    <a href="{{ route('home') }}" class="inline-flex items-center gap-3">
+                        <span class="bg-white rounded-xl px-2.5 py-2 shadow-soft inline-flex items-center justify-center">
+                            <img src="{{ asset('images/logo-mybantu-icon.png') }}"
+                                 alt="Logo MyBantu"
+                                 class="h-8 w-auto object-contain">
                         </span>
-                    </div>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        Platform pencarian dan pemesanan Asisten Rumah Tangga harian & mingguan resmi dengan perlindungan Rekening Bersama dan garansi penggantian mitra.
+                        <span class="font-display text-[26px] font-bold tracking-tight text-white leading-none">
+                            My<span class="text-ocean-300">Bantu</span>
+                        </span>
+                    </a>
+
+                    <p class="text-sm text-ocean-100/80 leading-relaxed max-w-sm">
+                        Layanan pencarian dan pemesanan Asisten Rumah Tangga keluarga wilayah Jabodetabek dengan verifikasi resmi serta perlindungan Rekening Bersama.
                     </p>
-                    <div class="flex items-center space-x-2 pt-1 text-xs text-emerald-400 font-semibold">
-                        <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+
+                    <div class="inline-flex items-center gap-2 text-xs font-medium text-ocean-100 bg-white/10 border border-white/15 px-3.5 py-2 rounded-xl">
+                        <svg class="w-4 h-4 text-ocean-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                         </svg>
-                        <span>Pembayaran Dilindungi Rekening Bersama</span>
+                        <span>100% Terlindungi Rekber Resmi</span>
                     </div>
                 </div>
 
                 <!-- Navigasi -->
-                <div>
-                    <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">Navigasi Utama</h4>
-                    <ul class="space-y-2.5 text-xs text-slate-400">
-                        <li><a href="{{ route('home') }}" class="hover:text-white transition">Beranda</a></li>
-                        <li><a href="{{ route('product') }}" class="hover:text-white transition">Cari Asisten Rumah Tangga</a></li>
-                        <li><a href="{{ route('about') }}" class="hover:text-white transition">Sistem Garansi & Rekber</a></li>
-                        <li><a href="{{ route('contact') }}" class="hover:text-white transition">Pusat Bantuan & Kontak</a></li>
+                <div class="md:col-span-2 md:col-start-6">
+                    <h4 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-4">Navigasi</h4>
+                    <ul class="space-y-3 text-sm text-ocean-100/80">
+                        <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">Beranda</a></li>
+                        <li><a href="{{ route('product') }}" class="hover:text-white transition-colors">Cari ART Jabodetabek</a></li>
+                        <li><a href="{{ route('about') }}" class="hover:text-white transition-colors">Cara Kerja &amp; Rekber</a></li>
+                        <li><a href="{{ route('contact') }}" class="hover:text-white transition-colors">Pusat Bantuan</a></li>
                     </ul>
                 </div>
 
-                <!-- Untuk Mitra & Majikan -->
-                <div>
-                    <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">Layanan & Mitra</h4>
-                    <ul class="space-y-2.5 text-xs text-slate-400">
-                        <li><a href="{{ route('register.seller') }}" class="hover:text-white transition">Pendaftaran Mitra ART</a></li>
-                        <li><a href="{{ route('register') }}" class="hover:text-white transition">Daftar Akun Majikan</a></li>
-                        <li><a href="{{ route('login') }}" class="hover:text-white transition">Masuk Akun</a></li>
-                        <li><a href="{{ route('about') }}" class="hover:text-white transition">Standar Verifikasi KTP & SKCK</a></li>
+                <!-- Layanan & Kemitraan -->
+                <div class="md:col-span-3">
+                    <h4 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-4">Layanan &amp; Kemitraan</h4>
+                    <ul class="space-y-3 text-sm text-ocean-100/80">
+                        <li><a href="{{ route('register') }}" class="hover:text-white transition-colors">Daftar Akun Majikan</a></li>
+                        <li><a href="{{ route('register.seller') }}" class="hover:text-white transition-colors">Gabung Mitra ART</a></li>
+                        <li><a href="{{ route('login') }}" class="hover:text-white transition-colors">Masuk Akun</a></li>
+                        <li><a href="{{ route('about') }}" class="hover:text-white transition-colors">Verifikasi KTP &amp; SKCK</a></li>
                     </ul>
                 </div>
 
-                <!-- Keamanan & Kontak -->
-                <div>
-                    <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">Keamanan & Bantuan</h4>
-                    <div class="space-y-3 text-xs text-slate-400">
-                        <div class="flex items-start space-x-2.5">
-                            <svg class="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                <!-- Kontak -->
+                <div class="md:col-span-3">
+                    <h4 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-4">Layanan Pelanggan</h4>
+                    <div class="space-y-3.5 text-sm text-ocean-100/80">
+                        <div class="flex items-start gap-2.5">
+                            <svg class="w-5 h-5 text-ocean-300 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                             <span>bantuan@mybantu.id</span>
                         </div>
-                        <div class="flex items-start space-x-2.5">
-                            <svg class="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        <div class="flex items-start gap-2.5">
+                            <svg class="w-5 h-5 text-ocean-300 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <span>Senin - Minggu: 08.00 - 21.00 WIB</span>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800">
-                            <span class="inline-flex items-center text-[11px] font-semibold text-slate-300 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700">
-                                🛡️ Terverifikasi & Bebas Penipuan
-                            </span>
+                            <span>Setiap Hari, 08.00 – 21.00 WIB</span>
                         </div>
                     </div>
                 </div>
 
             </div>
 
-            <!-- Bottom Copyright -->
-            <div class="border-t border-slate-800/80 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
-                <p>&copy; {{ date('Y') }} MyBantu Indonesia. Hak Cipta Dilindungi.</p>
-                <div class="flex space-x-6 mt-4 sm:mt-0 items-center">
-                    <a href="{{ route('about') }}" class="hover:text-slate-400 transition">Kebijakan Privasi</a>
-                    <a href="{{ route('about') }}" class="hover:text-slate-400 transition">Syarat & Ketentuan</a>
-                    <a href="{{ route('admin.login') }}" class="hover:text-slate-300 text-slate-500 transition font-bold flex items-center space-x-1">
-                        <span>🔒 Portal Admin</span>
+            <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ocean-200/75">
+                <p>&copy; {{ date('Y') }} MyBantu Indonesia. Seluruh hak cipta dilindungi.</p>
+                <div class="flex items-center gap-6">
+                    <a href="{{ route('about') }}" class="hover:text-white transition-colors">Kebijakan Privasi</a>
+                    <a href="{{ route('about') }}" class="hover:text-white transition-colors">Syarat &amp; Ketentuan</a>
+                    <a href="{{ route('admin.login') }}" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <span>Portal Admin</span>
                     </a>
                 </div>
             </div>
         </div>
     </footer>
+    @endif
 
-    <!-- Mobile Menu Script -->
+    <!-- Navigation, Dropdown & Scroll Slide-In Reveal Scripts -->
     <script>
+        function toggleWorkerSidebar() {
+            const sidebar = document.getElementById('workerSidebar');
+            const backdrop = document.getElementById('workerSidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
         function toggleMobileMenu() {
             const menu = document.getElementById('mobileMenu');
             const hamburger = document.getElementById('hamburgerIcon');
             const close = document.getElementById('closeIcon');
-            
-            if (menu.classList.contains('hidden')) {
-                menu.classList.remove('hidden');
-                hamburger.classList.add('hidden');
-                close.classList.remove('hidden');
-            } else {
-                menu.classList.add('hidden');
-                hamburger.classList.remove('hidden');
-                close.classList.add('hidden');
-            }
+            if (!menu) return;
+
+            const isHidden = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !isHidden);
+            hamburger.classList.toggle('hidden', isHidden);
+            close.classList.toggle('hidden', !isHidden);
         }
+
+        function toggleAccountDropdown(menuId) {
+            const target = document.getElementById(menuId);
+            if (!target) return;
+            target.classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', function (event) {
+            document.querySelectorAll('[data-dropdown-container]').forEach(function (container) {
+                if (!container.contains(event.target)) {
+                    const panel = container.querySelector('[id$="AccountMenu"]');
+                    if (panel) panel.classList.add('hidden');
+                }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const revealEls = document.querySelectorAll('.reveal-left, .reveal-right, .reveal-up');
+            if (!revealEls.length) return;
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.14, rootMargin: '0px 0px -40px 0px' });
+
+                revealEls.forEach(function (el) { observer.observe(el); });
+            } else {
+                revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+            }
+        });
     </script>
+    @stack('scripts')
 </body>
 </html>

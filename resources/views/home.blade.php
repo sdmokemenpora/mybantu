@@ -1,126 +1,169 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="pb-16">
+@section('title', 'MyBantu — Jasa Asisten Rumah Tangga Keluarga Jabodetabek')
 
-    <!-- 1. HERO SECTION: Trust-First & Direct Search -->
-    <section class="bg-stone-50/80 border-b border-slate-200/80 pt-10 pb-14 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto">
+@section('content')
+@php
+    $areas = $jabodetabekAreas ?? \App\Http\Controllers\WorkerController::jabodetabekAreas();
+    $heroSlides = [
+        [
+            'img' => asset('images/mitra-art.jpg'),
+            'alt' => 'Mitra ART MyBantu ramah berseragam biru siap membantu pekerjaan rumah tangga',
+            'tag' => 'Mitra Terverifikasi',
+            'title' => 'Ramah, Rapi & Siap Membantu',
+            'desc' => 'Setiap mitra melewati pemeriksaan KTP & SKCK sebelum melayani rumah Anda.',
+        ],
+        [
+            'img' => asset('images/keluarga-bahagia.jpg'),
+            'alt' => 'Keluarga bahagia bersantai bersama anak di ruang keluarga yang nyaman',
+            'tag' => 'Nyaman untuk Keluarga',
+            'title' => 'Waktu Lebih Hangat Bersama Anak',
+            'desc' => 'Serahkan urusan pekerjaan rumah tangga harian agar momen dengan keluarga anda makin berkualitas.',
+        ],
+        [
+            'img' => asset('images/rumah-bersih.jpg'),
+            'alt' => 'Ruang keluarga bersih, terang, dan tertata rapi berkat bantuan Mitra ART MyBantu',
+            'tag' => 'Rumah Bersih Terawat',
+            'title' => 'Pulang ke Rumah yang Bersih & Nyaman',
+            'desc' => 'Pembayaran dijaga 100% melalui Rekening Bersama sampai pekerjaan selesai.',
+        ],
+    ];
+@endphp
+
+<div class="overflow-x-hidden">
+
+    <!-- RICH OCEAN-BLUE HERO BANNER + HORIZONTAL AUTO-SLIDE -->
+    <section class="ocean-banner text-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
-                <!-- Hero Left: Clear Value Proposition -->
-                <div class="lg:col-span-7 space-y-6">
-                    <div class="inline-flex items-center space-x-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-3 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                <!-- Hero Kiri: Pesan Ramah Keluarga & Pencarian Jabodetabek -->
+                <div class="lg:col-span-7 space-y-7">
+                    <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-xs border border-white/25 text-white text-sm font-medium px-4 py-2 rounded-full">
+                        <svg class="w-4 h-4 text-ocean-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
-                        <span>Dilindungi Sistem Rekening Bersama (Rekber)</span>
+                        <span>Melayani Area Jabodetabek · Rekber Amanah</span>
                     </div>
 
-                    <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.12]">
-                        Asisten Rumah Tangga Terpercaya untuk <span class="text-blue-700">Kenyamanan Keluarga</span>
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold text-white tracking-tight leading-[1.14]">
+                        Asisten Rumah Tangga Ramah untuk Kenyamanan Keluarga Anda
                     </h1>
 
-                    <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl">
-                        Pesan Mitra ART harian maupun mingguan dengan tarif transparan. Dana ditahan aman di Rekber MyBantu dan baru diteruskan setelah pekerjaan selesai sesuai kesepakatan.
+                    <p class="text-base sm:text-lg text-ocean-100 leading-relaxed max-w-2xl">
+                        Temukan Mitra ART harian dan mingguan di wilayah <strong class="text-white font-semibold">Jakarta, Bogor, Depok, Tangerang, dan Bekasi</strong> yang terverifikasi KTP &amp; SKCK serta dilindungi sistem Rekening Bersama.
                     </p>
 
-                    <!-- Concise 3-Point Trust List -->
-                    <ul class="flex flex-wrap gap-x-6 gap-y-2.5 text-sm font-medium text-slate-700 pt-1">
-                        <li class="inline-flex items-center space-x-2">
-                            <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span>Pemeriksaan KTP &amp; SKCK</span>
-                        </li>
-                        <li class="inline-flex items-center space-x-2">
-                            <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span>Gaji Cair Pasca Selesai</span>
-                        </li>
-                        <li class="inline-flex items-center space-x-2">
-                            <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span>Tarif Jelas Tanpa Biaya Tersembunyi</span>
-                        </li>
-                    </ul>
-
-                    <!-- Real Verifiable Metrics Strip (From Database) -->
-                    <div class="pt-5 border-t border-slate-200/80 grid grid-cols-3 gap-6 max-w-lg">
-                        <div>
-                            <p class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['active_workers'] ?? ($workers->count() ?? 0) }}</p>
-                            <p class="text-xs text-slate-500 font-medium mt-0.5">Mitra ART Aktif</p>
-                        </div>
-                        <div>
-                            <p class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['provinces_count'] ?? ($provinsis->count() ?? 0) }}</p>
-                            <p class="text-xs text-slate-500 font-medium mt-0.5">Provinsi Tersedia</p>
-                        </div>
-                        <div>
-                            @if(($stats['review_count'] ?? 0) > 0 && !empty($stats['avg_rating']))
-                                <p class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ number_format($stats['avg_rating'], 1) }}<span class="text-sm font-semibold text-slate-400">/5</span></p>
-                                <p class="text-xs text-slate-500 font-medium mt-0.5">Dari {{ $stats['review_count'] }} ulasan</p>
-                            @else
-                                <p class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['verified_workers'] ?? 0 }}</p>
-                                <p class="text-xs text-slate-500 font-medium mt-0.5">Mitra Terverifikasi</p>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Hero Right: Focused Province Search Card -->
-                <div class="lg:col-span-5">
-                    <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90">
-                        <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
-                            <div>
-                                <h2 class="text-lg font-bold text-slate-900">Cari Mitra ART di Daerah Anda</h2>
-                                <p class="text-xs text-slate-500 mt-1">Pilih provinsi domisili untuk melihat daftar pekerja yang siap bertugas.</p>
-                            </div>
-                            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                </svg>
-                            </div>
-                        </div>
-
-                        <form id="formProvinsi" onsubmit="handleProvinsiSearch(event)" class="space-y-4">
-                            <div>
-                                <label for="selectProvinsi" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                    Provinsi Domisili
-                                </label>
-                                <div class="relative">
-                                    <select id="selectProvinsi" class="w-full appearance-none bg-slate-50 border border-slate-300 hover:border-slate-400 focus:border-blue-600 focus:bg-white rounded-xl px-4 py-3 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition">
-                                        <option value="">Tampilkan Semua Provinsi</option>
-                                        @if(isset($provinsis) && $provinsis->count() > 0)
-                                            @foreach($provinsis as $prov)
-                                                <option value="{{ Str::slug($prov) }}">{{ $prov }}</option>
+                    <!-- Bar Pencarian Area Jabodetabek -->
+                    <form action="{{ route('product') }}" method="GET"
+                          class="bg-white rounded-3xl p-2.5 sm:p-3 max-w-2xl shadow-card border-2 border-ocean-200/70">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                            <div class="relative flex-1">
+                                <label for="heroWilayah" class="sr-only">Pilih Area Jabodetabek</label>
+                                <div class="pointer-events-none absolute inset-y-0 left-0 pl-4 flex items-center text-ocean-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                                <select name="wilayah" id="heroWilayah"
+                                        class="w-full appearance-none bg-ocean-50/70 border border-ocean-200 hover:border-ocean-400 focus:bg-white focus:border-ocean-600 rounded-2xl pl-12 pr-10 py-3.5 text-[15px] font-medium text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 transition-colors">
+                                    <option value="">Semua Wilayah Jabodetabek</option>
+                                    @foreach($areas as $areaKey => $area)
+                                        <optgroup label="{{ $area['label'] }}">
+                                            <option value="{{ $areaKey }}">Semua {{ $area['label'] }}</option>
+                                            @foreach($area['subregions'] as $subKey => $sub)
+                                                <option value="{{ $subKey }}">{{ $sub['label'] }}</option>
                                             @endforeach
-                                        @endif
-                                    </select>
-                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                        </svg>
-                                    </div>
+                                        </optgroup>
+                                    @endforeach
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-ocean-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
                                 </div>
                             </div>
 
-                            <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition-colors duration-150 shadow-xs flex items-center justify-center space-x-2 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            <button type="submit"
+                                    class="inline-flex items-center justify-center gap-2 bg-ocean-600 hover:bg-ocean-700 text-white font-semibold text-[15px] px-7 py-3.5 rounded-2xl transition-colors whitespace-nowrap shadow-soft">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
                                 <span>Cari Mitra ART</span>
                             </button>
-                        </form>
+                        </div>
+                    </form>
 
-                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Ingin mendaftar sebagai Mitra ART?</span>
-                            <a href="{{ route('register.seller') }}" class="font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center space-x-1 transition-colors">
-                                <span>Daftar Mitra</span>
-                                <span aria-hidden="true">&rarr;</span>
+                    <!-- Quick Area Chips Jabodetabek -->
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <span class="text-sm text-ocean-100/90 mr-1">Area Populer:</span>
+                        @foreach($areas as $areaKey => $area)
+                            <a href="{{ route('product', ['area' => $areaKey]) }}"
+                               class="text-sm font-medium bg-white/15 hover:bg-white hover:text-ocean-800 text-white border border-white/25 px-3.5 py-1.5 rounded-full transition-colors">
+                                {{ $area['label'] }}
                             </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Hero Kanan: Auto-Slide Horizontal Carousel dari 3 Foto User -->
+                <div class="lg:col-span-5">
+                    <div id="heroCarousel"
+                         class="relative rounded-[28px] overflow-hidden bg-white/10 border-4 border-white/25 shadow-2xl"
+                         onmouseenter="pauseHeroSlider()"
+                         onmouseleave="resumeHeroSlider()">
+
+                        <!-- Track Horizontal Slide -->
+                        <div id="heroSlideTrack" class="flex transition-transform duration-700 ease-out" style="transform: translateX(0%);">
+                            @foreach($heroSlides as $slide)
+                                <div class="w-full flex-shrink-0 relative aspect-square">
+                                    <img src="{{ $slide['img'] }}"
+                                         alt="{{ $slide['alt'] }}"
+                                         class="w-full h-full object-cover">
+                                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/55 to-transparent p-6 pt-16 text-white">
+                                        <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-ocean-500/90 text-white px-3 py-1 rounded-full mb-2">
+                                            {{ $slide['tag'] }}
+                                        </span>
+                                        <h2 class="font-display text-2xl font-bold leading-snug text-white">
+                                            {{ $slide['title'] }}
+                                        </h2>
+                                        <p class="text-sm text-ocean-100 mt-1 leading-relaxed">
+                                            {{ $slide['desc'] }}
+                                        </p>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <!-- Tombol Navigasi Slide Kiri / Kanan -->
+                        <button type="button"
+                                onclick="stepHeroSlide(-1)"
+                                aria-label="Slide sebelumnya"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-ocean-900 shadow-soft flex items-center justify-center transition-transform hover:scale-105">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+                        <button type="button"
+                                onclick="stepHeroSlide(1)"
+                                aria-label="Slide berikutnya"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-ocean-900 shadow-soft flex items-center justify-center transition-transform hover:scale-105">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+
+                        <!-- Indikator Titik Slide -->
+                        <div class="absolute top-4 right-4 flex items-center gap-2 bg-ocean-950/45 backdrop-blur-xs px-3 py-1.5 rounded-full">
+                            @foreach($heroSlides as $idx => $s)
+                                <button type="button"
+                                        onclick="goToHeroSlide({{ $idx }})"
+                                        data-hero-dot="{{ $idx }}"
+                                        aria-label="Pilih slide {{ $idx + 1 }}"
+                                        class="h-2.5 rounded-full transition-all duration-300 {{ $idx === 0 ? 'w-7 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80' }}"></button>
+                            @endforeach
                         </div>
                     </div>
                 </div>
@@ -129,288 +172,300 @@
         </div>
     </section>
 
-    <!-- 2. KATALOG MITRA ART (Product-First: Directly After Hero) -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Katalog Mitra Aktif</p>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tracking-tight">Rekomendasi Mitra ART</h2>
-                <p class="text-sm text-slate-500 mt-1">Mitra aktif yang siap dipesan harian maupun mingguan. Periksa lencana verifikasi pada setiap profil.</p>
+    <!-- STRIP KEUNGGULAN KELUARGA (4 KARTU BIRU MUDA & PUTIH) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="bg-white rounded-3xl p-6 border-2 border-ocean-100 shadow-soft space-y-2 reveal-up">
+                <div class="w-11 h-11 rounded-2xl bg-ocean-100 text-ocean-700 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                </div>
+                <p class="font-display text-2xl font-bold text-ocean-900">100% Rekber</p>
+                <p class="text-sm text-ink-muted leading-relaxed">Dana dijaga di rekening bersama hingga pekerjaan Anda konfirmasi selesai.</p>
             </div>
-            <a href="{{ route('product') }}" class="inline-flex items-center text-sm font-semibold text-blue-700 hover:text-blue-800 group transition-colors">
-                <span>Lihat Seluruh Mitra</span>
-                <svg class="w-4 h-4 ml-1.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                </svg>
-            </a>
+
+            <div class="bg-white rounded-3xl p-6 border-2 border-ocean-100 shadow-soft space-y-2 reveal-up">
+                <div class="w-11 h-11 rounded-2xl bg-ocean-100 text-ocean-700 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <p class="font-display text-2xl font-bold text-ocean-900">KTP &amp; SKCK</p>
+                <p class="text-sm text-ink-muted leading-relaxed">Identitas setiap mitra diperiksa terlebih dahulu agar keluarga tenang.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 border-2 border-ocean-100 shadow-soft space-y-2 reveal-up">
+                <div class="w-11 h-11 rounded-2xl bg-ocean-100 text-ocean-700 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+                <p class="font-display text-2xl font-bold text-ocean-900">Jabodetabek</p>
+                <p class="text-sm text-ink-muted leading-relaxed">Jangkauan luas mencakup Jakarta, Bogor, Depok, Tangerang, dan Bekasi.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 border-2 border-ocean-100 shadow-soft space-y-2 reveal-up">
+                <div class="w-11 h-11 rounded-2xl bg-ocean-100 text-ocean-700 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <p class="font-display text-2xl font-bold text-ocean-900">Fleksibel</p>
+                <p class="text-sm text-ink-muted leading-relaxed">Tersedia pilihan harian maupun mingguan dengan tarif transparan.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CERITA KELUARGA MYBANTU: ANIMASI SLIDE-IN BERGANTIAN KIRI & KANAN -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-16 sm:space-y-24">
+        <div class="text-center max-w-3xl mx-auto space-y-3 reveal-up">
+            <span class="inline-block text-sm font-semibold text-ocean-700 bg-ocean-100 border border-ocean-200 px-4 py-1.5 rounded-full">
+                Hadir untuk Kehangatan Rumah Anda
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-ocean-900 leading-tight">
+                Kenapa Banyak Keluarga di Jabodetabek Memilih MyBantu?
+            </h2>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            @forelse($workers ?? [] as $worker)
-                @php
-                    $activePrices = $worker->prices->filter(fn($p) => $p->harga > 0);
-                    $minPrice = $activePrices->min('harga') ?? 0;
-                    $minPriceRow = $activePrices->firstWhere('harga', $minPrice);
-                    $priceTypes = $activePrices->pluck('tipe_pekerjaan')->map(fn($t) => trim($t))->unique()->values();
-                    $avgRating = $worker->ratings && $worker->ratings->count() > 0 ? round($worker->ratings->avg('rating'), 1) : null;
-                    $reviewCount = $worker->ratings ? $worker->ratings->count() : 0;
-                    $isVerified = ($worker->status_data ?? '') === 'sudah terverifikasi';
-                @endphp
-                <article class="bg-white rounded-2xl overflow-hidden border border-slate-200/90 hover:border-slate-300 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 flex flex-col justify-between group">
-                    <div>
-                        <!-- Foto Worker -->
-                        <div class="h-52 bg-slate-100 relative overflow-hidden">
-                            @if(!empty($worker->foto_path))
-                                <img src="{{ asset('storage/' . $worker->foto_path) }}"
-                                     alt="Foto profil {{ $worker->fullname }}"
-                                     class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
-                            @else
-                                <div class="w-full h-full flex flex-col items-center justify-center bg-slate-100/90 px-4">
-                                    <div class="w-20 h-20 rounded-full bg-slate-200/90 border-2 border-white shadow-xs flex items-end justify-center overflow-hidden">
-                                        <svg class="w-16 h-16 text-slate-400 translate-y-1.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.418 0-8 2.462-8 5.5V21h16v-1.25c0-3.038-3.582-5.5-8-5.5Z"/>
-                                        </svg>
-                                    </div>
-                                    <span class="text-[11px] font-medium text-slate-400 mt-2.5">Belum ada foto profil</span>
-                                </div>
-                            @endif
-
-                            <!-- Single Clean Verification Badge -->
-                            <div class="absolute top-3 left-3">
-                                @if($isVerified)
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-700 text-white px-2.5 py-1 rounded-md shadow-xs">
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
-                                        </svg>
-                                        Terverifikasi
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-md shadow-xs">
-                                        Proses Verifikasi
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-
-                        <!-- Info Worker -->
-                        <div class="p-5 space-y-3">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <h3 class="font-bold text-slate-900 text-base leading-snug group-hover:text-blue-700 transition-colors truncate">
-                                        {{ $worker->fullname }}
-                                    </h3>
-                                    <p class="flex items-center text-xs text-slate-500 mt-1 truncate">
-                                        <svg class="w-3.5 h-3.5 mr-1 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                        </svg>
-                                        <span class="truncate">{{ $worker->kabupaten }}, {{ $worker->provinsi }}</span>
-                                    </p>
-                                </div>
-
-                                @if($reviewCount > 0 && $avgRating !== null)
-                                    <div class="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md flex-shrink-0">
-                                        <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
-                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
-                                        </svg>
-                                        <span>{{ number_format($avgRating, 1) }}</span>
-                                        <span class="text-slate-400 font-normal">({{ $reviewCount }})</span>
-                                    </div>
-                                @else
-                                    <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md flex-shrink-0">
-                                        Mitra Baru
-                                    </span>
-                                @endif
-                            </div>
-
-                            <!-- Single Clean Price Block (No Duplication) -->
-                            <div class="pt-3 border-t border-slate-100 flex items-baseline justify-between gap-2">
-                                <div>
-                                    <p class="text-[11px] text-slate-400 font-medium">
-                                        {{ $priceTypes->isNotEmpty() ? $priceTypes->implode(' & ') : 'Layanan ART' }}
-                                    </p>
-                                    @if($minPrice > 0)
-                                        <p class="text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">
-                                            Rp {{ number_format($minPrice, 0, ',', '.') }}
-                                            <span class="text-xs font-normal text-slate-500">/{{ $minPriceRow && stripos($minPriceRow->tipe_pekerjaan, 'mingguan') !== false ? 'minggu' : 'hari' }}</span>
-                                        </p>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
+        <!-- STORY 1: FOTO DI KIRI (SLIDE DARI KIRI), TEKS DI KANAN (SLIDE DARI KANAN) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+            <div class="lg:col-span-6 reveal-left">
+                <div class="bg-white p-3 sm:p-4 rounded-[32px] border-2 border-ocean-200/80 shadow-card">
+                    <div class="rounded-[24px] overflow-hidden aspect-[4/3]">
+                        <img src="{{ asset('images/keluarga-bahagia.jpg') }}"
+                             alt="Keluarga bahagia menikmati waktu bersama anak di ruang tamu"
+                             class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500">
                     </div>
+                </div>
+            </div>
 
-                    <div class="px-5 pb-5">
-                        <a href="{{ route('product.detail', $worker->id) }}"
-                           class="block w-full text-center bg-slate-900 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-xs transition-colors duration-150">
-                            Lihat Profil &amp; Pesan
-                        </a>
-                    </div>
-                </article>
-            @empty
-                <div class="col-span-full bg-white rounded-2xl p-12 text-center border border-slate-200/80 space-y-4">
-                    <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                    </div>
-                    <div class="max-w-md mx-auto">
-                        <h3 class="text-base font-bold text-slate-900">Belum Ada Mitra ART Aktif</h3>
-                        <p class="text-sm text-slate-500 mt-1">Saat ini belum ada data mitra asisten rumah tangga yang tersedia. Daftarkan diri Anda sebagai mitra sekarang.</p>
-                    </div>
-                    <a href="{{ route('register.seller') }}" class="inline-block bg-slate-900 hover:bg-blue-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition-colors">
-                        Daftar Sebagai Mitra ART
+            <div class="lg:col-span-6 space-y-5 reveal-right">
+                <span class="inline-flex items-center gap-2 text-sm font-semibold text-ocean-700 bg-white border border-ocean-200 px-4 py-1.5 rounded-full shadow-2xs">
+                    01 · Ramah Keluarga
+                </span>
+                <h3 class="font-display text-3xl sm:text-4xl font-bold text-ocean-900 leading-snug">
+                    Lebih Banyak Waktu Berkualitas Bersama Orang Tersayang
+                </h3>
+                <p class="text-base sm:text-[17px] text-ink-muted leading-relaxed">
+                    Tidak perlu lagi mengorbankan akhir pekan atau waktu bermain bersama buah hati demi membereskan rumah. Mitra ART MyBantu membantu meringankan rutinitas harian agar keluarga Anda bisa beristirahat lebih tenang.
+                </p>
+                <div class="pt-1 flex flex-wrap gap-3">
+                    <span class="inline-flex items-center gap-2 text-sm font-medium text-ocean-900 bg-white border border-ocean-200 px-4 py-2 rounded-2xl">
+                        <svg class="w-4 h-4 text-ocean-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        Cocok untuk keluarga muda &amp; lansia
+                    </span>
+                    <span class="inline-flex items-center gap-2 text-sm font-medium text-ocean-900 bg-white border border-ocean-200 px-4 py-2 rounded-2xl">
+                        <svg class="w-4 h-4 text-ocean-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        Bisa pilih jadwal harian atau mingguan
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- STORY 2: TEKS DI KIRI (SLIDE DARI KIRI), FOTO DI KANAN (SLIDE DARI KANAN) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+            <div class="lg:col-span-6 order-2 lg:order-1 space-y-5 reveal-left">
+                <span class="inline-flex items-center gap-2 text-sm font-semibold text-ocean-700 bg-white border border-ocean-200 px-4 py-1.5 rounded-full shadow-2xs">
+                    02 · Kebersihan Menyeluruh
+                </span>
+                <h3 class="font-display text-3xl sm:text-4xl font-bold text-ocean-900 leading-snug">
+                    Pulang ke Rumah yang Bersih, Nyaman dan Tertata Rapi
+                </h3>
+                <p class="text-base sm:text-[17px] text-ink-muted leading-relaxed">
+                    Dari merapikan ruang keluarga, menyapu dan mengepel lantai, hingga mencuci dan menyetrika—semua dikerjakan dengan teliti sehingga suasana hunian selalu terasa lapang dan menyegarkan.
+                </p>
+                <div class="pt-2">
+                    <a href="{{ route('product') }}"
+                       class="inline-flex items-center gap-2 bg-ocean-600 hover:bg-ocean-700 text-white font-semibold text-[15px] px-6 py-3 rounded-full shadow-soft transition-colors">
+                        <span>Lihat Mitra di Jabodetabek</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                     </a>
                 </div>
-            @endforelse
+            </div>
+
+            <div class="lg:col-span-6 order-1 lg:order-2 reveal-right">
+                <div class="bg-white p-3 sm:p-4 rounded-[32px] border-2 border-ocean-200/80 shadow-card">
+                    <div class="rounded-[24px] overflow-hidden aspect-[4/3]">
+                        <img src="{{ asset('images/rumah-bersih.jpg') }}"
+                             alt="Ruang keluarga bersih berkilau dengan sofa dan meja kayu rapi"
+                             class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STORY 3: FOTO DI KIRI (SLIDE DARI KIRI), TEKS DI KANAN (SLIDE DARI KANAN) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+            <div class="lg:col-span-6 reveal-left">
+                <div class="bg-white p-3 sm:p-4 rounded-[32px] border-2 border-ocean-200/80 shadow-card">
+                    <div class="rounded-[24px] overflow-hidden aspect-[4/3]">
+                        <img src="{{ asset('images/mitra-art.jpg') }}"
+                             alt="Mitra ART MyBantu tersenyum ramah siap membantu pekerjaan rumah tangga"
+                             class="w-full h-full object-cover object-top hover:scale-[1.03] transition-transform duration-500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-5 reveal-right">
+                <span class="inline-flex items-center gap-2 text-sm font-semibold text-sage-800 bg-sage-50 border border-sage-200 px-4 py-1.5 rounded-full">
+                    03 · Aman &amp; Bergaransi
+                </span>
+                <h3 class="font-display text-3xl sm:text-4xl font-bold text-ocean-900 leading-snug">
+                    Mitra ART Ramah, Terverifikasi, dan Terlindungi Rekber
+                </h3>
+                <p class="text-base sm:text-[17px] text-ink-muted leading-relaxed">
+                    Keamanan rumah adalah prioritas utama. Setiap mitra melengkapi verifikasi identitas, memiliki ulasan nyata dari majikan sebelumnya, serta transaksi yang dijaga oleh sistem Rekening Bersama resmi MyBantu.
+                </p>
+                <div class="pt-2 flex flex-wrap gap-3">
+                    <a href="{{ route('about') }}"
+                       class="inline-flex items-center gap-2 bg-white hover:bg-ocean-50 text-ocean-800 font-semibold text-[15px] px-6 py-3 rounded-full border-2 border-ocean-200 transition-colors">
+                        <span>Pelajari Sistem Rekber</span>
+                    </a>
+                    <a href="{{ route('register.seller') }}"
+                       class="inline-flex items-center gap-2 text-ocean-700 hover:text-ocean-900 font-semibold text-[15px] px-4 py-3 transition-colors">
+                        <span>Gabung Jadi Mitra ART &rarr;</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- 3. CARA KERJA REKBER: Light Editorial Section (No Dark-on-Dark Stack) -->
-    <section class="bg-stone-50 border-y border-slate-200/80 py-16 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto">
-            <div class="max-w-2xl mb-10 space-y-2">
-                <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Perlindungan Transaksi</p>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Bagaimana Sistem Rekber Melindungi Anda</h2>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    Dana majikan disimpan aman di rekening bersama hingga pekerjaan selesai, sehingga kedua belah pihak terlindungi secara adil.
+    <!-- REKOMENDASI MITRA ART PILIHAN -->
+    <section class="bg-white border-y-2 border-ocean-100 py-16 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div class="space-y-2">
+                    <span class="inline-block text-sm font-semibold text-ocean-700 bg-ocean-100 px-3.5 py-1 rounded-full">
+                        Siap Bertugas di Jabodetabek
+                    </span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-ocean-900">
+                        Mitra ART Pilihan untuk Keluarga Anda
+                    </h2>
+                    <p class="text-base text-ink-muted max-w-2xl">
+                        Lihat profil, domisili, penilaian majikan, serta tarif harian dan mingguan secara terbuka.
+                    </p>
+                </div>
+
+                <a href="{{ route('product') }}"
+                   class="inline-flex items-center gap-2 text-[15px] font-semibold text-white bg-ocean-600 hover:bg-ocean-700 px-5 py-3 rounded-full shadow-soft transition-colors self-start sm:self-auto">
+                    <span>Lihat Semua Mitra</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @forelse($workers ?? [] as $worker)
+                    @include('partials.worker-card', ['worker' => $worker])
+                @empty
+                    <div class="col-span-full bg-ocean-50 rounded-3xl p-12 text-center border-2 border-ocean-200 space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-white text-ocean-600 border border-ocean-200 flex items-center justify-center mx-auto">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <div class="max-w-md mx-auto space-y-1.5">
+                            <h3 class="font-display text-xl font-bold text-ocean-900">Belum Ada Mitra Aktif</h3>
+                            <p class="text-sm text-ink-muted">Saat ini belum ada mitra ART yang menayangkan jadwal. Anda dapat mendaftar sebagai mitra di wilayah Jabodetabek.</p>
+                        </div>
+                        <a href="{{ route('register.seller') }}"
+                           class="inline-flex items-center justify-center bg-ocean-600 hover:bg-ocean-700 text-white font-semibold text-sm px-6 py-3 rounded-full transition-colors">
+                            Daftar Sebagai Mitra ART
+                        </a>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    <!-- ALUR REKBER YANG MENENANGKAN -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <div class="bg-white rounded-[32px] p-8 sm:p-12 border-2 border-ocean-200/80 shadow-soft space-y-10">
+            <div class="max-w-2xl space-y-2.5">
+                <span class="inline-block text-sm font-semibold text-ocean-700 bg-ocean-100 px-3.5 py-1 rounded-full">
+                    Alur Perlindungan Transaksi
+                </span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-ocean-900 leading-tight">
+                    4 Langkah Mudah &amp; Aman Menggunakan MyBantu
+                </h2>
+                <p class="text-base text-ink-muted leading-relaxed">
+                    Sistem Rekening Bersama melindungi kenyamanan majikan sekaligus menjamin kepastian upah bagi Mitra ART.
                 </p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 space-y-3">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white font-bold text-xs tabular-nums">01</span>
-                    <h3 class="font-bold text-sm text-slate-900">Pilih &amp; Buat Pesanan</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">Pilih mitra sesuai domisili, lalu tentukan tanggal mulai dan durasi kerja harian atau mingguan.</p>
+                <div class="bg-ocean-50/75 rounded-2xl p-6 border border-ocean-200/80 space-y-3">
+                    <span class="inline-flex w-10 h-10 rounded-2xl bg-ocean-600 text-white font-display font-bold text-lg items-center justify-center">1</span>
+                    <h3 class="font-display text-lg font-bold text-ocean-900">Pilih Mitra &amp; Jadwal</h3>
+                    <p class="text-sm text-ink-muted leading-relaxed">Cari mitra terdekat di Jabodetabek, lalu tentukan paket harian atau mingguan.</p>
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 space-y-3">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white font-bold text-xs tabular-nums">02</span>
-                    <h3 class="font-bold text-sm text-slate-900">Bayar ke Rekber</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">Selesaikan pembayaran melalui Midtrans (VA Bank, QRIS, atau gerai retail). Dana ditahan di sistem penampung.</p>
+                <div class="bg-ocean-50/75 rounded-2xl p-6 border border-ocean-200/80 space-y-3">
+                    <span class="inline-flex w-10 h-10 rounded-2xl bg-ocean-600 text-white font-display font-bold text-lg items-center justify-center">2</span>
+                    <h3 class="font-display text-lg font-bold text-ocean-900">Bayar via Rekber</h3>
+                    <p class="text-sm text-ink-muted leading-relaxed">Dana tersimpan aman di rekening penampung MyBantu selama masa penugasan.</p>
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 space-y-3">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white font-bold text-xs tabular-nums">03</span>
-                    <h3 class="font-bold text-sm text-slate-900">Mitra Bertugas</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">Setelah pesanan dikonfirmasi, Mitra ART datang sesuai jadwal dan menyelesaikan pekerjaan rumah tangga.</p>
+                <div class="bg-ocean-50/75 rounded-2xl p-6 border border-ocean-200/80 space-y-3">
+                    <span class="inline-flex w-10 h-10 rounded-2xl bg-ocean-600 text-white font-display font-bold text-lg items-center justify-center">3</span>
+                    <h3 class="font-display text-lg font-bold text-ocean-900">Mitra Bertugas</h3>
+                    <p class="text-sm text-ink-muted leading-relaxed">Mitra ART hadir sesuai jadwal dan merawat kebersihan rumah keluarga Anda.</p>
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl border border-emerald-200 space-y-3">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-700 text-white font-bold text-xs tabular-nums">04</span>
-                    <h3 class="font-bold text-sm text-slate-900">Konfirmasi &amp; Dana Cair</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">Majikan mengonfirmasi pekerjaan selesai di aplikasi, kemudian upah diteruskan ke rekening Mitra ART.</p>
+                <div class="bg-sage-50 rounded-2xl p-6 border border-sage-200 space-y-3">
+                    <span class="inline-flex w-10 h-10 rounded-2xl bg-sage-600 text-white font-display font-bold text-lg items-center justify-center">4</span>
+                    <h3 class="font-display text-lg font-bold text-ocean-900">Konfirmasi &amp; Cair</h3>
+                    <p class="text-sm text-ink-muted leading-relaxed">Setelah Anda konfirmasi pekerjaan selesai, dana diteruskan ke saldo Mitra ART.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 4. PILIH PERAN ANDA: Compact, Honest 2-Column Split -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
-        <div class="max-w-2xl mb-10 space-y-2">
-            <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Mulai Bersama MyBantu</p>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Pilih Peran Anda di Platform</h2>
-            <p class="text-sm text-slate-600">Daftar sesuai kebutuhan Anda — baik mencari bantuan rumah tangga maupun menawarkan jasa sebagai Mitra ART.</p>
-        </div>
+    <!-- DUA JALUR PERAN: MAJIKAN & MITRA ART -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-
-            <!-- Card 1: Majikan -->
-            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 flex flex-col justify-between space-y-6">
-                <div class="space-y-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center flex-shrink-0">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-bold text-slate-900">Untuk Majikan &amp; Keluarga</h3>
-                                <p class="text-xs text-slate-500">Rekrut ART harian atau mingguan secara aman</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <ul class="space-y-2.5 text-sm text-slate-700">
-                        <li class="flex items-start space-x-2.5">
-                            <svg class="w-4 h-4 text-blue-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span>Pilih langsung mitra berdasarkan kabupaten dan provinsi domisili Anda.</span>
-                        </li>
-                        <li class="flex items-start space-x-2.5">
-                            <svg class="w-4 h-4 text-blue-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span>Pembayaran melalui Rekening Bersama: dana hanya cair setelah pekerjaan dikonfirmasi selesai.</span>
-                        </li>
-                        <li class="flex items-start space-x-2.5">
-                            <svg class="w-4 h-4 text-blue-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span>Pantau status pesanan, riwayat pembayaran, dan ulasan dalam satu dashboard.</span>
-                        </li>
-                    </ul>
+            <!-- Jalur Majikan -->
+            <div class="bg-white rounded-[32px] p-8 sm:p-10 border-2 border-ocean-200/80 shadow-soft flex flex-col justify-between space-y-7 reveal-left">
+                <div class="space-y-4">
+                    <span class="inline-block text-sm font-semibold text-ocean-700 bg-ocean-100 px-3.5 py-1 rounded-full">
+                        Untuk Keluarga &amp; Majikan
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ocean-900 leading-snug">
+                        Siap merasakan rumah yang bersih tanpa ribet?
+                    </h2>
+                    <p class="text-base text-ink-muted leading-relaxed">
+                        Daftar akun majikan dalam beberapa menit untuk memilih Mitra ART terdekat di Jabodetabek dengan perlindungan Rekening Bersama.
+                    </p>
                 </div>
 
-                <div class="pt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+                <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-ocean-100">
                     <a href="{{ route('register') }}"
-                       class="flex-1 text-center bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150">
+                       class="inline-flex items-center justify-center bg-ocean-600 hover:bg-ocean-700 text-white text-[15px] font-semibold px-6 py-3 rounded-full shadow-soft transition-colors">
                         Daftar Akun Majikan
                     </a>
                     <a href="{{ route('login', ['role' => 'user']) }}"
-                       class="flex-1 text-center bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-4 rounded-xl text-sm border border-slate-200 transition-colors duration-150">
-                        Masuk Majikan
+                       class="inline-flex items-center justify-center text-[15px] font-semibold text-ocean-700 hover:text-ocean-900 px-4 py-3 transition-colors">
+                        Sudah punya akun? Masuk
                     </a>
                 </div>
             </div>
 
-            <!-- Card 2: Mitra ART -->
-            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 flex flex-col justify-between space-y-6">
-                <div class="space-y-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center flex-shrink-0">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-bold text-slate-900">Untuk Mitra ART &amp; Pekerja</h3>
-                                <p class="text-xs text-slate-500">Jadwal fleksibel dengan jaminan pembayaran pasti</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <ul class="space-y-2.5 text-sm text-slate-700">
-                        <li class="flex items-start space-x-2.5">
-                            <svg class="w-4 h-4 text-emerald-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span>Atur tarif harian dan mingguan Anda sendiri melalui panel profil mitra.</span>
-                        </li>
-                        <li class="flex items-start space-x-2.5">
-                            <svg class="w-4 h-4 text-emerald-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span>Upah bersih 85% diterima langsung ke rekening bank atau e-wallet setelah tugas tuntas (biaya layanan platform 15%).</span>
-                        </li>
-                        <li class="flex items-start space-x-2.5">
-                            <svg class="w-4 h-4 text-emerald-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span>Pendaftaran gratis tanpa biaya di muka dan terlindungi dari risiko upah tidak dibayar.</span>
-                        </li>
-                    </ul>
+            <!-- Jalur Mitra ART -->
+            <div class="ocean-banner rounded-[32px] p-8 sm:p-10 text-white shadow-card flex flex-col justify-between space-y-7 reveal-right">
+                <div class="space-y-4">
+                    <span class="inline-block text-sm font-semibold text-white bg-white/20 border border-white/25 px-3.5 py-1 rounded-full">
+                        Untuk Mitra Asisten Rumah Tangga
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white leading-snug">
+                        Cari kerja aman dengan upah bersih 85% pasti cair.
+                    </h2>
+                    <p class="text-base text-ocean-100 leading-relaxed">
+                        Atur jadwal kerja harian atau mingguan secara mandiri, tentukan tarif Anda sendiri, dan terima pencairan upah langsung ke rekening bank atau e-wallet.
+                    </p>
                 </div>
 
-                <div class="pt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+                <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-white/20">
                     <a href="{{ route('register.seller') }}"
-                       class="flex-1 text-center bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150">
-                        Gabung Mitra ART
+                       class="inline-flex items-center justify-center bg-white hover:bg-ocean-50 text-ocean-800 text-[15px] font-semibold px-6 py-3 rounded-full shadow-soft transition-colors">
+                        Gabung Jadi Mitra ART
                     </a>
                     <a href="{{ route('login', ['role' => 'worker']) }}"
-                       class="flex-1 text-center bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-4 rounded-xl text-sm border border-slate-200 transition-colors duration-150">
+                       class="inline-flex items-center justify-center text-[15px] font-semibold text-white/95 hover:text-white px-4 py-3 transition-colors">
                         Masuk Panel Mitra
                     </a>
                 </div>
@@ -421,19 +476,63 @@
 
 </div>
 
-<!-- JAVASCRIPT REDIRECT SEARCH KE FORMAT SLUG URL -->
+<!-- Script Auto-Slide Horizontal Carousel Hero -->
 <script>
-    function handleProvinsiSearch(event) {
-        event.preventDefault();
+    let heroCurrentIndex = 0;
+    const heroTotalSlides = {{ count($heroSlides) }};
+    let heroSliderTimer = null;
 
-        const selectElement = document.getElementById('selectProvinsi');
-        const selectedValue = selectElement.value;
+    function updateHeroSlider() {
+        const track = document.getElementById('heroSlideTrack');
+        if (!track) return;
+        track.style.transform = `translateX(-${heroCurrentIndex * 100}%)`;
 
-        if (selectedValue) {
-            window.location.href = "{{ url('/product/provinsi') }}/" + selectedValue;
-        } else {
-            window.location.href = "{{ route('product') }}";
+        document.querySelectorAll('[data-hero-dot]').forEach(function (dot) {
+            const idx = parseInt(dot.getAttribute('data-hero-dot'), 10);
+            if (idx === heroCurrentIndex) {
+                dot.className = 'h-2.5 w-7 rounded-full bg-white transition-all duration-300';
+            } else {
+                dot.className = 'h-2.5 w-2.5 rounded-full bg-white/50 hover:bg-white/80 transition-all duration-300';
+            }
+        });
+    }
+
+    function stepHeroSlide(delta) {
+        heroCurrentIndex = (heroCurrentIndex + delta + heroTotalSlides) % heroTotalSlides;
+        updateHeroSlider();
+    }
+
+    function goToHeroSlide(index) {
+        heroCurrentIndex = index;
+        updateHeroSlider();
+    }
+
+    function startHeroSlider() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        stopHeroSlider();
+        heroSliderTimer = setInterval(function () {
+            stepHeroSlide(1);
+        }, 4500);
+    }
+
+    function stopHeroSlider() {
+        if (heroSliderTimer) {
+            clearInterval(heroSliderTimer);
+            heroSliderTimer = null;
         }
     }
+
+    function pauseHeroSlider() {
+        stopHeroSlider();
+    }
+
+    function resumeHeroSlider() {
+        startHeroSlider();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        updateHeroSlider();
+        startHeroSlider();
+    });
 </script>
 @endsection

@@ -3,26 +3,26 @@
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
 
-    <!-- PAGE HEADER -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200/80 pb-6 gap-4">
-        <div>
-            <div class="inline-flex items-center space-x-2 bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full mb-2">
-                <span>👤 Akun Majikan</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+    <!-- PAGE HEADER (OCEAN BLUE BANNER) -->
+    <div class="ocean-banner rounded-3xl p-7 sm:p-9 text-white shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div class="space-y-2">
+            <span class="inline-block bg-white/15 border border-white/25 text-white text-sm font-semibold px-4 py-1 rounded-full">
+                Akun Majikan
+            </span>
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
                 Pengaturan Profil Majikan
             </h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            <p class="text-base text-ocean-100 max-w-xl">
                 Kelola informasi akun, kontak, dan alamat hunian Anda untuk kemudahan pemesanan asisten rumah tangga.
             </p>
         </div>
 
-        <a href="{{ route('transaksi') }}" 
-           class="inline-flex items-center text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 px-4 py-2.5 rounded-xl shadow-xs transition">
-            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+        <a href="{{ route('transaksi') }}"
+           class="inline-flex items-center gap-2 text-[15px] font-semibold text-ocean-800 bg-white hover:bg-ocean-50 px-5 py-3 rounded-full shadow-soft transition-colors flex-shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
             </svg>
-            Pesanan Saya
+            <span>Pesanan Saya</span>
         </a>
     </div>
 

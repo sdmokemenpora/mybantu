@@ -1,425 +1,353 @@
 @extends('layouts.app')
 
+@section('title', 'Pendaftaran Mitra ART — MyBantu')
+
 @section('content')
-<div class="py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-2xl mx-auto bg-white p-8 sm:p-12 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200/80 space-y-8">
-        
-        <!-- HEADER -->
-        <div class="text-center space-y-2">
-            <div class="inline-flex items-center space-x-2 bg-emerald-50 text-emerald-700 text-xs font-bold px-3.5 py-1.5 rounded-full mb-1">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Peluang Kerja Resmi & Penghasilan Pasti</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Pendaftaran Mitra Asisten Rumah Tangga</h1>
-            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
-                Bergabung dengan ribuan asisten rumah tangga terpercaya di platform MyBantu dengan sistem pembayaran aman tanpa potongan.
+<div>
+
+    <!-- RICH OCEAN-BLUE BANNER -->
+    <section class="ocean-banner text-white py-12 sm:py-16">
+        <div class="max-w-2xl mx-auto px-4 text-center space-y-3">
+            <span class="inline-block text-sm font-semibold bg-white/15 border border-white/25 px-4 py-1.5 rounded-full">
+                Kemitraan Resmi MyBantu
+            </span>
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+                Pendaftaran Mitra Asisten Rumah Tangga
+            </h1>
+            <p class="text-base text-ocean-100 leading-relaxed">
+                Lengkapi profil dan wilayah tugas Anda. Setiap pesanan tercatat aman lewat Rekening Bersama dengan hak upah bersih 85%.
             </p>
         </div>
+    </section>
 
-        <!-- ERROR ALERT -->
-        @if (isset($errors) && $errors->any())
-            <div class="bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-2xl text-xs font-medium space-y-1">
-                <p class="font-bold">Mohon perbaiki data pendaftaran berikut:</p>
-                <ul class="list-disc pl-5 space-y-0.5">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+    <div class="max-w-2xl mx-auto px-4 sm:px-0 -mt-7 pb-12 relative z-10">
+        <div class="bg-white p-7 sm:p-11 rounded-3xl shadow-card border-2 border-ocean-200/80 space-y-8">
 
-        <form action="{{ route('register.seller') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
-            @csrf
-            
-            <!-- SECTION 1: INFORMASI AKUN -->
-            <div class="space-y-4">
-                <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center space-x-2">
-                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px]">1</span>
-                    <span>Informasi Akun & Kontak</span>
-                </h3>
-
-                <!-- Fullname -->
-                <div>
-                    <label for="fullname" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Nama Lengkap (Sesuai KTP)
-                    </label>
-                    <input type="text" 
-                           name="fullname" 
-                           id="fullname" 
-                           value="{{ old('fullname') }}" 
-                           placeholder="Contoh: Siti Rahayu" 
-                           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition" 
-                           required>
+            @if (isset($errors) && $errors->any())
+                <div class="bg-rose-50 border border-rose-200 text-rose-800 p-4 rounded-2xl text-sm space-y-1">
+                    <p class="font-semibold">Mohon periksa kembali data pendaftaran:</p>
+                    <ul class="list-disc pl-5 space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
+            @endif
 
-                <!-- Email & Password -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                            Alamat Email
-                        </label>
-                        <input type="email" 
-                               name="email" 
-                               id="email" 
-                               value="{{ old('email') }}" 
-                               placeholder="nama@email.com" 
-                               class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition" 
-                               required>
-                    </div>
-                    <div>
-                        <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                            Kata Sandi Akun
-                        </label>
-                        <input type="password" 
-                               name="password" 
-                               id="password" 
-                               placeholder="Minimal 6 karakter" 
-                               class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition" 
-                               required>
-                    </div>
-                </div>
+            <form action="{{ route('register.seller') }}" method="POST" enctype="multipart/form-data" class="space-y-8">
+                @csrf
 
-                <!-- NIK & Nomor WhatsApp -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="nik" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                            Nomor Induk Kependudukan (NIK)
-                        </label>
-                        <input type="text" 
-                               name="nik" 
-                               id="nik" 
-                               maxlength="16" 
-                               value="{{ old('nik') }}" 
-                               placeholder="16 digit nomor KTP" 
-                               class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition" 
-                               required>
+                <!-- SECTION 1 -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 pb-3 border-b border-ocean-100">
+                        <span class="w-8 h-8 rounded-xl bg-ocean-600 text-white font-display font-bold text-sm flex items-center justify-center">1</span>
+                        <h2 class="font-display text-xl font-bold text-ocean-900">Informasi Akun &amp; Kontak</h2>
                     </div>
+
                     <div>
-                        <label for="phone_number" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                            Nomor WhatsApp Aktif
-                        </label>
-                        <input type="tel" 
-                               name="phone_number" 
-                               id="phone_number" 
-                               value="{{ old('phone_number') }}" 
-                               placeholder="081234567890" 
-                               class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition" 
-                               required>
+                        <label for="fullname" class="block text-sm font-medium text-ocean-900 mb-1.5">Nama Lengkap (Sesuai KTP)</label>
+                        <input type="text" name="fullname" id="fullname" value="{{ old('fullname') }}" placeholder="Masukkan nama lengkap sesuai KTP" class="w-full bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-2xl px-4 py-3.5 text-[15px] text-ocean-900 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-ocean-500/20" required>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-ocean-900 mb-1.5">Alamat Email</label>
+                            <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="nama@email.com" class="w-full bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-2xl px-4 py-3.5 text-[15px] text-ocean-900 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-ocean-500/20" required>
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-ocean-900 mb-1.5">Kata Sandi Akun</label>
+                            <input type="password" name="password" id="password" placeholder="Minimal 6 karakter" class="w-full bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-2xl px-4 py-3.5 text-[15px] text-ocean-900 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-ocean-500/20" required>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="nik" class="block text-sm font-medium text-ocean-900 mb-1.5">Nomor Induk Kependudukan (NIK)</label>
+                            <input type="text" name="nik" id="nik" maxlength="16" value="{{ old('nik') }}" placeholder="16 digit nomor KTP" class="w-full bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-2xl px-4 py-3.5 text-[15px] text-ocean-900 placeholder-ink-subtle tabular-nums focus:outline-none focus:ring-2 focus:ring-ocean-500/20" required>
+                        </div>
+                        <div>
+                            <label for="phone_number" class="block text-sm font-medium text-ocean-900 mb-1.5">Nomor WhatsApp Aktif</label>
+                            <input type="tel" name="phone_number" id="phone_number" value="{{ old('phone_number') }}" placeholder="0812xxxxxxxx" class="w-full bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-2xl px-4 py-3.5 text-[15px] text-ocean-900 placeholder-ink-subtle tabular-nums focus:outline-none focus:ring-2 focus:ring-ocean-500/20" required>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-ocean-900 mb-2">Jenis Kelamin</label>
+                            <div class="flex items-center gap-6 pt-1.5">
+                                <label class="inline-flex items-center text-[15px] text-ocean-900 cursor-pointer">
+                                    <input type="radio" name="sex" value="Female" class="accent-ocean-600 mr-2 w-4 h-4" {{ old('sex', 'Female') == 'Female' ? 'checked' : '' }} required>
+                                    Perempuan
+                                </label>
+                                <label class="inline-flex items-center text-[15px] text-ocean-900 cursor-pointer">
+                                    <input type="radio" name="sex" value="Male" class="accent-ocean-600 mr-2 w-4 h-4" {{ old('sex') == 'Male' ? 'checked' : '' }} required>
+                                    Laki-laki
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-ocean-900 mb-1.5">Tanggal Lahir</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" name="birth_day" value="{{ old('birth_day') }}" placeholder="DD" maxlength="2" class="bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-xl p-3 text-sm text-center font-medium text-ocean-900 tabular-nums">
+                                <input type="text" name="birth_month" value="{{ old('birth_month') }}" placeholder="MM" maxlength="2" class="bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-xl p-3 text-sm text-center font-medium text-ocean-900 tabular-nums">
+                                <input type="text" name="birth_year" value="{{ old('birth_year') }}" placeholder="YYYY" maxlength="4" class="bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-xl p-3 text-sm text-center font-medium text-ocean-900 tabular-nums">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Jenis Kelamin & Tanggal Lahir -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">
-                            Jenis Kelamin
-                        </label>
-                        <div class="flex items-center space-x-6 pt-1">
-                            <label class="inline-flex items-center text-sm font-medium text-slate-700 cursor-pointer">
-                                <input type="radio" 
-                                       name="sex" 
-                                       value="Female" 
-                                       class="text-blue-600 focus:ring-blue-500 mr-2" 
-                                       {{ old('sex', 'Female') == 'Female' ? 'checked' : '' }} 
-                                       required> 
-                                Perempuan
-                            </label>
-                            <label class="inline-flex items-center text-sm font-medium text-slate-700 cursor-pointer">
-                                <input type="radio" 
-                                       name="sex" 
-                                       value="Male" 
-                                       class="text-blue-600 focus:ring-blue-500 mr-2" 
-                                       {{ old('sex') == 'Male' ? 'checked' : '' }} 
-                                       required> 
-                                Laki-laki
-                            </label>
+                <!-- SECTION 2 -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 pb-3 border-b border-ocean-100">
+                        <span class="w-8 h-8 rounded-xl bg-ocean-600 text-white font-display font-bold text-sm flex items-center justify-center">2</span>
+                        <h2 class="font-display text-xl font-bold text-ocean-900">Foto Profil Resmi</h2>
+                    </div>
+
+                    <div class="bg-ocean-50/70 p-5 rounded-2xl border border-ocean-200 space-y-2">
+                        <label for="foto" class="block text-sm font-semibold text-ocean-900">Unggah Foto Profil Asli <span class="text-rose-600">*</span></label>
+                        <p class="text-sm text-ink-muted leading-relaxed">
+                            Gunakan foto rapi dengan wajah jelas dan pencahayaan terang (format JPG atau PNG, maksimal 2MB).
+                        </p>
+                        <input type="file" name="foto" id="foto" class="w-full text-sm text-ink-muted file:mr-4 file:py-2.5 file:px-5 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-ocean-600 file:text-white hover:file:bg-ocean-700 file:cursor-pointer pt-1" accept="image/*" required>
+                    </div>
+                </div>
+
+                <!-- SECTION 3 -->
+                @php
+                    $jabodetabekFormData = $jabodetabekForm ?? \App\Http\Controllers\WorkerController::jabodetabekFormHierarchy();
+                    $provinsiLabels = [
+                        'DKI Jakarta' => 'DKI Jakarta (Jakarta Pusat, Barat, Timur, Selatan, Utara, Kep. Seribu)',
+                        'Jawa Barat'  => 'Jawa Barat (Bogor, Depok, Bekasi)',
+                        'Banten'      => 'Banten (Tangerang & Tangerang Selatan)',
+                    ];
+                @endphp
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 pb-3 border-b border-ocean-100">
+                        <span class="w-8 h-8 rounded-xl bg-ocean-600 text-white font-display font-bold text-sm flex items-center justify-center">3</span>
+                        <h2 class="font-display text-xl font-bold text-ocean-900">Wilayah Domisili Jabodetabek &amp; Kesiapan Kerja</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="selectProvinsi" class="block text-sm font-medium text-ocean-900 mb-1.5">Provinsi Penugasan <span class="text-rose-600">*</span></label>
+                            <div class="relative">
+                                <select name="provinsi" id="selectProvinsi" onchange="onSellerProvinsiChange(this.value)" class="w-full appearance-none bg-ocean-50/60 border border-ocean-200 hover:border-ocean-400 focus:bg-white focus:border-ocean-600 rounded-2xl pl-4 pr-10 py-3.5 text-[15px] font-medium text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20" required>
+                                    <option value="">-- Pilih Provinsi Jabodetabek --</option>
+                                    @foreach(array_keys($jabodetabekFormData) as $provName)
+                                        <option value="{{ $provName }}" {{ old('provinsi') == $provName ? 'selected' : '' }}>
+                                            {{ $provinsiLabels[$provName] ?? $provName }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-ocean-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="selectKabupaten" class="block text-sm font-medium text-ocean-900 mb-1.5">Kota / Kabupaten <span class="text-rose-600">*</span></label>
+                            <div class="relative">
+                                <select name="kabupaten" id="selectKabupaten" onchange="onSellerKabupatenChange(document.getElementById('selectProvinsi').value, this.value)" class="w-full appearance-none bg-ocean-50/60 border border-ocean-200 hover:border-ocean-400 focus:bg-white focus:border-ocean-600 rounded-2xl pl-4 pr-10 py-3.5 text-[15px] font-medium text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20" required>
+                                    <option value="">-- Pilih Provinsi Dahulu --</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-ocean-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                            Tanggal Lahir
-                        </label>
-                        <div class="grid grid-cols-3 gap-2">
-                            <input type="text" 
-                                   name="birth_day" 
-                                   value="{{ old('birth_day') }}" 
-                                   placeholder="DD" 
-                                   maxlength="2" 
-                                   class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm text-center font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition">
-                            <input type="text" 
-                                   name="birth_month" 
-                                   value="{{ old('birth_month') }}" 
-                                   placeholder="MM" 
-                                   maxlength="2" 
-                                   class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm text-center font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition">
-                            <input type="text" 
-                                   name="birth_year" 
-                                   value="{{ old('birth_year') }}" 
-                                   placeholder="YYYY" 
-                                   maxlength="4" 
-                                   class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm text-center font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 2: DOKUMEN & FOTO PROFIL -->
-            <div class="space-y-4 pt-2">
-                <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center space-x-2">
-                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]">2</span>
-                    <span>Upload Foto Profil Resmi</span>
-                </h3>
-
-                <!-- Upload Foto Profil Asli -->
-                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-800 uppercase tracking-wide">
-                        Foto Profil Asli (Wajib) <span class="text-rose-500">*</span>
-                    </label>
-                    <p class="text-[11px] text-slate-500">Gunakan foto rapi, wajah tampak jelas dan pencahayaan terang (Format: JPG, PNG, Maks 2MB). Foto ini akan dilihat oleh calon majikan.</p>
-                    <input type="file" 
-                           name="foto" 
-                           class="w-full text-xs text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 file:cursor-pointer mt-1" 
-                           accept="image/*" 
-                           required>
-                </div>
-            </div>
-
-            <!-- SECTION 3: DOMISILI & KESIAPAN KERJA -->
-            <div class="space-y-4 pt-2">
-                <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center space-x-2">
-                    <span class="w-5 h-5 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-[10px]">3</span>
-                    <span>Wilayah Domisili & Tipe Kesiapan Kerja</span>
-                </h3>
-
-                <!-- Provinsi & Kabupaten (Chained Select dari Database) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="selectProvinsi" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                            Provinsi Penugasan <span class="text-rose-500">*</span>
-                        </label>
+                        <label for="selectKecamatan" class="block text-sm font-medium text-ocean-900 mb-1.5">Kecamatan Domisili <span class="text-rose-600">*</span></label>
                         <div class="relative">
-                            <select name="provinsi" 
-                                    id="selectProvinsi" 
-                                    onchange="onProvinsiChange(this.value, 'selectKabupaten')" 
-                                    class="w-full appearance-none bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition" 
-                                    required>
-                                <option value="">-- Pilih Provinsi --</option>
-                                @foreach($provinces ?? [] as $p)
-                                    <option value="{{ $p->name }}" {{ old('provinsi') == $p->name ? 'selected' : '' }}>
-                                        {{ $p->name }}
-                                    </option>
-                                @endforeach
+                            <select name="kecamatan" id="selectKecamatan" class="w-full appearance-none bg-ocean-50/60 border border-ocean-200 hover:border-ocean-400 focus:bg-white focus:border-ocean-600 rounded-2xl pl-4 pr-10 py-3.5 text-[15px] font-medium text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20" required>
+                                <option value="">-- Pilih Kota / Kabupaten Dahulu --</option>
                             </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-ocean-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                             </div>
                         </div>
+                        <p class="text-xs text-ink-subtle mt-1">Pilih provinsi lalu kota/kabupaten untuk memunculkan daftar kecamatan di daerah Anda.</p>
                     </div>
 
                     <div>
-                        <label for="selectKabupaten" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                            Kabupaten / Kota <span class="text-rose-500">*</span>
-                        </label>
-                        <div class="relative">
-                            <select name="kabupaten" 
-                                    id="selectKabupaten" 
-                                    class="w-full appearance-none bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition" 
-                                    required>
-                                <option value="">-- Pilih Kabupaten / Kota --</option>
-                            </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
+                        <label for="alamat_lengkap" class="block text-sm font-medium text-ocean-900 mb-1.5">Alamat Tempat Tinggal Saat Ini <span class="text-rose-600">*</span></label>
+                        <textarea name="alamat_lengkap" id="alamat_lengkap" rows="3" placeholder="Tuliskan alamat tempat tinggal lengkap Anda" class="w-full bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-2xl px-4 py-3.5 text-[15px] text-ocean-900 placeholder-ink-subtle" required>{{ old('alamat_lengkap') }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-ocean-900 mb-2">Kesiapan Tipe Pekerjaan (pilih minimal satu)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-ocean-200 bg-ocean-50/50 hover:bg-white hover:border-ocean-400 cursor-pointer transition-colors">
+                                <input type="checkbox" name="tipe_pekerjaan[]" value="Harian" class="w-4 h-4 mt-1 accent-ocean-600 rounded" {{ (is_array(old('tipe_pekerjaan')) && in_array('Harian', old('tipe_pekerjaan'))) || !old('tipe_pekerjaan') ? 'checked' : '' }}>
+                                <div>
+                                    <span class="font-semibold text-ocean-900 text-[15px] block">Kerja Harian</span>
+                                    <span class="text-xs text-ink-muted">Menerima pesanan 1 hari atau beberapa hari lepas</span>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-ocean-200 bg-ocean-50/50 hover:bg-white hover:border-ocean-400 cursor-pointer transition-colors">
+                                <input type="checkbox" name="tipe_pekerjaan[]" value="Mingguan" class="w-4 h-4 mt-1 accent-ocean-600 rounded" {{ (is_array(old('tipe_pekerjaan')) && in_array('Mingguan', old('tipe_pekerjaan'))) ? 'checked' : '' }}>
+                                <div>
+                                    <span class="font-semibold text-ocean-900 text-[15px] block">Kerja Mingguan</span>
+                                    <span class="text-xs text-ink-muted">Menerima pesanan durasi 7 hari atau kelipatannya</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: SYARAT & KETENTUAN -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 pb-3 border-b border-ocean-100">
+                        <span class="w-8 h-8 rounded-xl bg-ocean-600 text-white font-display font-bold text-sm flex items-center justify-center">4</span>
+                        <h2 class="font-display text-xl font-bold text-ocean-900">Syarat &amp; Ketentuan Kemitraan</h2>
+                    </div>
+
+                    <div class="bg-ocean-50/70 border border-ocean-200 rounded-2xl p-5 space-y-4 text-sm text-ink-muted leading-relaxed max-h-72 overflow-y-auto">
+                        <p class="font-semibold text-ocean-900 text-[15px] pb-2.5 border-b border-ocean-200">
+                            Integritas Kerja &amp; Kebijakan Perlindungan Hukum MyBantu
+                        </p>
+
+                        <div class="space-y-3.5">
+                            <div class="bg-white p-4 rounded-xl border border-rose-200 space-y-1.5">
+                                <p class="font-semibold text-rose-800">Pasal 1 — Larangan Tindak Pidana &amp; Sanksi Hukum</p>
+                                <p class="text-xs sm:text-sm">
+                                    Mitra ART dilarang keras melakukan segala bentuk pelanggaran hukum di lingkungan kerja majikan, termasuk pencurian, penggelapan barang/uang, kekerasan fisik maupun verbal, penipuan, perusakan properti, dan penyebaran privasi keluarga majikan.
+                                </p>
+                                <p class="text-xs sm:text-sm text-rose-800 font-medium bg-rose-50 p-3 rounded-lg border border-rose-200">
+                                    Setiap indikasi tindak pidana akan dilaporkan oleh Manajemen MyBantu ke pihak Kepolisian (POLRI) sesuai ketentuan KUHP beserta penyerahan data identitas terdaftar dan pemblokiran akun permanen.
+                                </p>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-xl border border-sage-200 space-y-1.5">
+                                <p class="font-semibold text-sage-800">Pasal 2 — Skema Upah Bersih 85% &amp; Biaya Layanan 15%</p>
+                                <p class="text-xs sm:text-sm">
+                                    Dari setiap transaksi yang berhasil diselesaikan, berlaku biaya operasional platform sebesar 15% untuk sistem Rekening Bersama, verifikasi data, dan dukungan layanan. Mitra menerima penuh 85% upah bersih ke rekening bank atau dompet digital pilihan tanpa potongan tersembunyi lainnya.
+                                </p>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-xl border border-ocean-200 space-y-1.5">
+                                <p class="font-semibold text-ocean-900">Pasal 3 — Disiplin Jadwal &amp; Tanggung Jawab Tugas</p>
+                                <p class="text-xs sm:text-sm">
+                                    Mitra berkomitmen hadir tepat waktu sesuai pesanan yang telah disetujui, bekerja dengan jujur, menjaga kebersihan serta sopan santun, dan menyelesaikan tugas kerumahtanggaan dengan teliti.
+                                </p>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-xl border border-ocean-200 space-y-1.5">
+                                <p class="font-semibold text-ocean-900">Pasal 4 — Transaksi Melalui Sistem Rekber Resmi</p>
+                                <p class="text-xs sm:text-sm">
+                                    Seluruh pembayaran upah dilakukan melalui sistem Rekber MyBantu untuk menjamin kepastian pembayaran. Mitra tidak diperkenankan meminta pembayaran tunai di luar sistem sebelum pekerjaan terverifikasi selesai.
+                                </p>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Alamat Lengkap -->
-                <div>
-                    <label for="alamat_lengkap" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Alamat Tempat Tinggal Sekarang <span class="text-rose-500">*</span>
-                    </label>
-                    <textarea name="alamat_lengkap" 
-                              id="alamat_lengkap" 
-                              rows="3" 
-                              placeholder="Alamat tempat tinggal lengkap Anda saat ini" 
-                              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition" 
-                              required>{{ old('alamat_lengkap') }}</textarea>
-                </div>
-
-                <!-- Pilihan Tipe Pekerjaan Checkbox -->
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">
-                        Kesiapan Tipe Pekerjaan (Pilih minimal satu)
-                    </label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="flex items-center p-3.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-white cursor-pointer transition">
-                            <input type="checkbox" 
-                                   name="tipe_pekerjaan[]" 
-                                   value="Harian" 
-                                   class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 mr-3" 
-                                   {{ (is_array(old('tipe_pekerjaan')) && in_array('Harian', old('tipe_pekerjaan'))) || !old('tipe_pekerjaan') ? 'checked' : '' }}>
-                            <div>
-                                <span class="font-bold text-slate-900 text-sm block">Siap Kerja Harian</span>
-                                <span class="text-[11px] text-slate-500">Menerima pesanan 1 hari atau beberapa hari lepas</span>
-                            </div>
-                        </label>
-
-                        <label class="flex items-center p-3.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-white cursor-pointer transition">
-                            <input type="checkbox" 
-                                   name="tipe_pekerjaan[]" 
-                                   value="Mingguan" 
-                                   class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 mr-3" 
-                                   {{ (is_array(old('tipe_pekerjaan')) && in_array('Mingguan', old('tipe_pekerjaan'))) ? 'checked' : '' }}>
-                            <div>
-                                <span class="font-bold text-slate-900 text-sm block">Siap Kerja Mingguan</span>
-                                <span class="text-[11px] text-slate-500">Menerima pesanan durasi 7 hari atau kelipatannya</span>
+                    <div class="bg-ocean-50 p-5 rounded-2xl border-2 border-ocean-300">
+                        <label class="flex items-start gap-3.5 cursor-pointer">
+                            <input type="checkbox" name="terms" id="checkTerms" value="1" {{ old('terms') ? 'checked' : '' }} class="w-5 h-5 mt-0.5 accent-ocean-600 rounded flex-shrink-0" required>
+                            <div class="text-sm text-ink-muted leading-relaxed">
+                                <span class="font-semibold text-ocean-900 block mb-0.5">
+                                    Pernyataan Persetujuan Kemitraan <span class="text-rose-600">*</span>
+                                </span>
+                                <span>
+                                    Saya telah membaca dan menyetujui seluruh Syarat &amp; Ketentuan Kemitraan di atas, termasuk pembagian upah bersih 85% (biaya layanan 15%) serta kesediaan diproses sesuai hukum yang berlaku apabila terjadi pelanggaran pidana selama bertugas.
+                                </span>
                             </div>
                         </label>
                     </div>
                 </div>
-            </div>
 
-            <!-- SECTION 4: SYARAT & KETENTUAN KEMITRAAN (TERMS & CONDITIONS) -->
-            <div class="space-y-4 pt-2">
-                <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center space-x-2">
-                    <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black">4</span>
-                    <span>Syarat & Ketentuan Kemitraan (Wajib Disetujui)</span>
-                </h3>
-
-                <!-- Box T&C Scrollable & Terstruktur -->
-                <div class="bg-amber-50/40 border border-amber-200/90 rounded-2xl p-5 space-y-4 text-xs text-slate-700 leading-relaxed max-h-72 overflow-y-auto shadow-2xs">
-                    <div class="flex items-center space-x-2 text-amber-900 font-extrabold pb-2.5 border-b border-amber-200/60">
-                        <svg class="w-5 h-5 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                        </svg>
-                        <span class="text-xs sm:text-sm">Integritas Kerja & Kebijakan Perlindungan Hukum MyBantu</span>
-                    </div>
-
-                    <div class="space-y-3">
-                        <!-- Pasal 1: Larangan Keras Tindak Pidana -->
-                        <div class="bg-white/80 p-3.5 rounded-xl border border-rose-200/80 space-y-1">
-                            <p class="font-extrabold text-rose-700 flex items-center space-x-1.5 text-xs">
-                                <span>⚖️</span>
-                                <span>Pasal 1: Larangan Keras Kejahatan & Ancaman Sanksi Pidana</span>
-                            </p>
-                            <p class="text-[11px] text-slate-600 leading-relaxed text-justify">
-                                Mitra Asisten Rumah Tangga (ART) <strong>DILARANG KERAS</strong> melakukan segala bentuk tindak kejahatan atau pelanggaran hukum di lingkungan kerja majikan, termasuk namun tidak terbatas pada: <em>pencurian, penggelapan uang/perhiasan/barang rumah tangga, kekerasan fisik maupun verbal, penipuan, perusakan properti, serta penyebaran privasi keluarga majikan</em>.
-                            </p>
-                            <p class="text-[11px] text-rose-800 font-bold bg-rose-50 p-2 rounded-lg border border-rose-200/60">
-                                🚨 <strong>Tindakan Tegas Kepolisian:</strong> Setiap indikasi tindak pidana akan <strong>LANGSUNG DILAPORKAN OLEH MANAJEMEN MYBANTU KE PIHAK KEPOLISIAN (POLRI)</strong> untuk diproses hukum pidana sesuai Kitab Undang-Undang Hukum Pidana (KUHP), disertai penyerahan seluruh data KTP, foto, alamat, dan kontak Anda, serta pemblokiran akun permanen.
-                            </p>
-                        </div>
-
-                        <!-- Pasal 2: Skema Fee 15% & Upah Bersih 85% -->
-                        <div class="bg-white/80 p-3.5 rounded-xl border border-emerald-200/80 space-y-1">
-                            <p class="font-extrabold text-emerald-800 flex items-center space-x-1.5 text-xs">
-                                <span>💰</span>
-                                <span>Pasal 2: Skema Upah & Pemotongan Biaya Layanan 15%</span>
-                            </p>
-                            <p class="text-[11px] text-slate-600 leading-relaxed text-justify">
-                                Mitra ART memahami dan menyetujui bahwa dari total nilai transaksi pesanan yang berhasil diselesaikan, berlaku <strong>pemotongan biaya platform resmi sebesar 15%</strong> untuk operasional sistem garansi Rekening Bersama (Rekber), perlindungan asuransi kerja, dan verifikasi data majikan.
-                            </p>
-                            <p class="text-[11px] text-emerald-800 font-bold bg-emerald-50 p-2 rounded-lg border border-emerald-200/60">
-                                ✓ <strong>Hak Upah Bersih Mitra (85%):</strong> Mitra ART menerima penuh <strong>85% upah bersih</strong> tanpa ada potongan tersembunyi lainnya, yang dapat dicairkan langsung ke rekening bank Anda (BCA, Mandiri, BRI, BNI) atau dompet digital resmi.
-                            </p>
-                        </div>
-
-                        <!-- Pasal 3: Integritas & Disiplin -->
-                        <div class="bg-white/80 p-3.5 rounded-xl border border-slate-200 space-y-1">
-                            <p class="font-extrabold text-slate-800 flex items-center space-x-1.5 text-xs">
-                                <span>⏱️</span>
-                                <span>Pasal 3: Disiplin Jadwal & Tanggung Jawab Tugas</span>
-                            </p>
-                            <p class="text-[11px] text-slate-600 leading-relaxed text-justify">
-                                Mitra ART berkomitmen hadir tepat waktu sesuai pesanan yang telah dikonfirmasi (Harian maupun Mingguan), bekerja secara jujur, menjaga kebersihan, bersikap sopan santun, dan menyelesaikan tugas kerumahtanggaan dengan teliti dan penuh dedikasi.
-                            </p>
-                        </div>
-
-                        <!-- Pasal 4: Keamanan Sistem Rekber -->
-                        <div class="bg-white/80 p-3.5 rounded-xl border border-slate-200 space-y-1">
-                            <p class="font-extrabold text-slate-800 flex items-center space-x-1.5 text-xs">
-                                <span>🛡️</span>
-                                <span>Pasal 4: Transaksi Wajib Melalui Platform Resmi</span>
-                            </p>
-                            <p class="text-[11px] text-slate-600 leading-relaxed text-justify">
-                                Seluruh pembayaran upah wajib melalui sistem Rekber MyBantu demi menjamin kepastian pembayaran Anda. Mitra dilarang meminta atau menerima transaksi tunai langsung di luar sistem sebelum pekerjaan tuntas diverifikasi.
-                            </p>
-                        </div>
-                    </div>
+                <div class="pt-4 border-t border-ocean-100">
+                    <button type="submit" class="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-semibold py-4 px-6 rounded-full text-[15px] shadow-soft transition-colors">
+                        Setujui Syarat &amp; Daftar Sebagai Mitra ART
+                    </button>
                 </div>
+            </form>
 
-                <!-- Checkbox Wajib Setuju (Mandatory Agreement) -->
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border-2 border-emerald-400 shadow-xs">
-                    <label class="flex items-start space-x-3.5 cursor-pointer">
-                        <input type="checkbox" 
-                               name="terms" 
-                               id="checkTerms" 
-                               value="1" 
-                               {{ old('terms') ? 'checked' : '' }} 
-                               class="w-5 h-5 mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 flex-shrink-0" 
-                               required>
-                        <div class="text-xs text-slate-800">
-                            <span class="font-extrabold text-slate-900 block mb-0.5">
-                                Lembar Persetujuan Pendaftaran Mitra ART <span class="text-rose-500">*</span>
-                            </span>
-                            <span class="text-slate-600 leading-normal block">
-                                Saya menyatakan telah membaca, memahami, dan <strong>menyetujui seluruh Syarat & Ketentuan Kemitraan</strong> di atas, termasuk pemotongan fee platform 15%, hak upah bersih 85%, serta <strong>bersedia diproses secara hukum pidana ke pihak Kepolisian</strong> apabila melakukan tindak kejahatan atau penggelapan selama bertugas.
-                            </span>
-                        </div>
-                    </label>
-                </div>
+            <div class="text-center text-sm text-ink-muted">
+                <span>Sudah terdaftar sebagai mitra?</span>
+                <a href="{{ route('login', ['role' => 'worker']) }}" class="font-semibold text-ocean-700 hover:text-ocean-900 ml-1">
+                    Masuk ke Panel Mitra ART
+                </a>
             </div>
 
-            <!-- SUBMIT BUTTON -->
-            <div class="pt-4 border-t border-slate-100">
-                <button type="submit" 
-                        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm transition duration-150 shadow-md shadow-emerald-600/25 flex items-center justify-center space-x-2">
-                    <span>Setujui Syarat & Daftarkan Diri Sebagai Mitra ART &rarr;</span>
-                </button>
-            </div>
-        </form>
-
-        <div class="text-center text-xs text-slate-500 pt-2">
-            <span>Sudah pernah mendaftar sebagai mitra?</span> 
-            <a href="{{ route('login', ['role' => 'worker']) }}" class="font-bold text-emerald-700 hover:text-emerald-900 transition">Masuk ke Panel Mitra ART &rarr;</a>
         </div>
-
     </div>
+
 </div>
 
 <script>
-    const wilayahData = @json(isset($provinces) ? $provinces->mapWithKeys(fn($p) => [$p->name => $p->regencies->pluck('name')]) : []);
+    const jabodetabekHierarchy = @json($jabodetabekForm ?? \App\Http\Controllers\WorkerController::jabodetabekFormHierarchy());
 
-    function onProvinsiChange(provinsiName, kabupatenElementId, selectedKabupaten = null) {
-        const kabSelect = document.getElementById(kabupatenElementId);
-        kabSelect.innerHTML = '<option value="">-- Pilih Kabupaten / Kota --</option>';
+    function onSellerProvinsiChange(provinsiName, selectedKabupaten = '', selectedKecamatan = '') {
+        const kabSelect = document.getElementById('selectKabupaten');
+        const kecSelect = document.getElementById('selectKecamatan');
+        if (!kabSelect || !kecSelect) return;
 
-        if (!provinsiName || !wilayahData[provinsiName]) {
+        kabSelect.innerHTML = '';
+        kecSelect.innerHTML = '<option value="">-- Pilih Kota / Kabupaten Dahulu --</option>';
+
+        if (!provinsiName || !jabodetabekHierarchy[provinsiName]) {
+            kabSelect.innerHTML = '<option value="">-- Pilih Provinsi Dahulu --</option>';
             return;
         }
 
-        wilayahData[provinsiName].forEach(kab => {
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Pilih Kota / Kabupaten --';
+        kabSelect.appendChild(placeholder);
+
+        Object.keys(jabodetabekHierarchy[provinsiName]).forEach(function (kabName) {
             const opt = document.createElement('option');
-            opt.value = kab;
-            opt.textContent = kab;
-            if (selectedKabupaten && selectedKabupaten === kab) {
+            opt.value = kabName;
+            opt.textContent = kabName;
+            if (selectedKabupaten && selectedKabupaten.toLowerCase() === kabName.toLowerCase()) {
                 opt.selected = true;
             }
             kabSelect.appendChild(opt);
         });
+
+        if (selectedKabupaten) {
+            onSellerKabupatenChange(provinsiName, selectedKabupaten, selectedKecamatan);
+        }
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
+    function onSellerKabupatenChange(provinsiName, kabupatenName, selectedKecamatan = '') {
+        const kecSelect = document.getElementById('selectKecamatan');
+        if (!kecSelect) return;
+
+        kecSelect.innerHTML = '';
+
+        if (!provinsiName || !kabupatenName || !jabodetabekHierarchy[provinsiName] || !jabodetabekHierarchy[provinsiName][kabupatenName]) {
+            kecSelect.innerHTML = '<option value="">-- Pilih Kota / Kabupaten Dahulu --</option>';
+            return;
+        }
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Pilih Kecamatan --';
+        kecSelect.appendChild(placeholder);
+
+        jabodetabekHierarchy[provinsiName][kabupatenName].forEach(function (kecName) {
+            const opt = document.createElement('option');
+            opt.value = kecName;
+            opt.textContent = kecName;
+            if (selectedKecamatan && selectedKecamatan.toLowerCase() === kecName.toLowerCase()) {
+                opt.selected = true;
+            }
+            kecSelect.appendChild(opt);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
         const initialProv = document.getElementById('selectProvinsi').value;
-        const oldKab = @json(old('kabupaten'));
+        const oldKab = @json(old('kabupaten', ''));
+        const oldKec = @json(old('kecamatan', ''));
         if (initialProv) {
-            onProvinsiChange(initialProv, 'selectKabupaten', oldKab);
+            onSellerProvinsiChange(initialProv, oldKab, oldKec);
         }
     });
 </script>

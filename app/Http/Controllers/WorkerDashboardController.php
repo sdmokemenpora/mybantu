@@ -39,9 +39,11 @@ class WorkerDashboardController extends Controller
 
         $prices = PriceWorker::where('worker_id', $worker->id)->get();
         $provinces = Province::with('regencies')->orderBy('name')->get();
+        $jabodetabekForm = WorkerController::jabodetabekFormHierarchy();
+        $kecamatansByRegency = WorkerController::jabodetabekKecamatansByRegency();
         $adminContact = \App\Models\Admin::where('status', 'AKTIF')->first() ?? \App\Models\Admin::first();
 
-        return view('worker.profile', compact('worker', 'prices', 'harianPrice', 'mingguanPrice', 'provinces', 'adminContact'));
+        return view('worker.profile', compact('worker', 'prices', 'harianPrice', 'mingguanPrice', 'provinces', 'jabodetabekForm', 'kecamatansByRegency', 'adminContact'));
     }
 
     /**
@@ -57,8 +59,9 @@ class WorkerDashboardController extends Controller
         $rules = [
             'email'            => 'required|email|max:255|unique:workers,email,' . $worker->id,
             'phone_number'     => 'required|string|max:20',
-            'provinsi'         => 'required|string|exists:provinces,name',
-            'kabupaten'        => 'required|string|exists:regencies,name',
+            'provinsi'         => 'required|string|max:120',
+            'kabupaten'        => 'required|string|max:120',
+            'kecamatan'        => 'nullable|string|max:120',
             'alamat_lengkap'   => 'required|string',
             'description'      => 'nullable|string',
             'foto'             => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
@@ -95,6 +98,9 @@ class WorkerDashboardController extends Controller
         $worker->phone_number   = $validated['phone_number'];
         $worker->provinsi       = $validated['provinsi'];
         $worker->kabupaten      = $validated['kabupaten'];
+        if (WorkerController::hasKecamatanColumn()) {
+            $worker->kecamatan  = $validated['kecamatan'] ?? null;
+        }
         $worker->alamat_lengkap = $validated['alamat_lengkap'];
         $worker->description    = $validated['description'] ?? null;
 
