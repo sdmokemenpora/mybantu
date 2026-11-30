@@ -129,14 +129,14 @@
                     <!-- BRAND & LOGO (TAMPILAN PUBLIK / MAJIKAN) -->
                     <div class="flex items-center space-x-3">
                         <a href="{{ route('home') }}" class="flex items-center space-x-2.5 group">
-                            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-700 flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform duration-200">
+                            <div class="w-10 h-10 rounded-xl bg-slate-900 group-hover:bg-blue-700 flex items-center justify-center text-white font-extrabold text-xl shadow-xs transition-colors duration-150">
                                 B
                             </div>
                             <div class="flex flex-col">
                                 <span class="text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                                    My<span class="text-blue-600">Bantu</span>
+                                    My<span class="text-blue-700">Bantu</span>
                                 </span>
-                                <span class="text-[10px] font-semibold text-slate-400 tracking-wider uppercase -mt-0.5">Platform Jasa ART</span>
+                                <span class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase -mt-0.5">Platform Jasa ART</span>
                             </div>
                         </a>
                     </div>
@@ -207,37 +207,23 @@
                             </div>
 
                         @else
-                            <!-- Guest Action Cluster: Gabung Mitra ART, Masuk, Daftar Majikan -->
-                            <div class="flex items-center space-x-2">
-                                <!-- Tombol Gabung Mitra ART -->
-                                <a href="{{ route('register.seller') }}" 
-                                   class="group relative inline-flex items-center space-x-2 text-xs font-bold text-emerald-800 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-100 hover:from-emerald-100 hover:to-teal-100 border border-emerald-300/80 px-3.5 py-2 rounded-xl transition-all duration-200 shadow-2xs hover:shadow-xs hover:-translate-y-0.5">
-                                    <span class="flex h-2 w-2 relative">
-                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                                    </span>
-                                    <span class="tracking-tight">Gabung Mitra ART</span>
-                                    <span class="text-[9px] bg-white/90 text-emerald-900 border border-emerald-200 px-1.5 py-0.5 rounded-md font-extrabold group-hover:bg-white transition-colors">Cari Kerja</span>
+                            <!-- Guest Action Cluster: Clean hierarchy (Link Mitra, Masuk, Daftar) -->
+                            <div class="flex items-center space-x-2.5">
+                                <a href="{{ route('register.seller') }}"
+                                   class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 px-3 py-2 rounded-lg transition-colors duration-150">
+                                    Jadi Mitra ART
                                 </a>
 
-                                <div class="h-5 w-px bg-slate-200/90 mx-0.5"></div>
+                                <div class="h-4 w-px bg-slate-200"></div>
 
-                                <!-- Tombol Masuk -->
-                                <a href="{{ route('login') }}" 
-                                   class="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-700 hover:text-blue-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 px-3.5 py-2 rounded-xl transition-all duration-150 shadow-2xs hover:shadow-xs">
-                                    <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-                                    </svg>
-                                    <span>Masuk</span>
+                                <a href="{{ route('login') }}"
+                                   class="text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 px-3.5 py-2 rounded-lg transition-colors duration-150">
+                                    Masuk
                                 </a>
 
-                                <!-- Tombol Daftar Majikan -->
-                                <a href="{{ route('register') }}" 
-                                   class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-700 px-4 py-2 rounded-xl transition-all duration-200 shadow-sm shadow-blue-500/25 hover:shadow-md hover:shadow-blue-500/35 hover:-translate-y-0.5 active:translate-y-0">
-                                    <svg class="w-3.5 h-3.5 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
-                                    </svg>
-                                    <span>Daftar Majikan</span>
+                                <a href="{{ route('register') }}"
+                                   class="text-xs font-bold text-white bg-slate-900 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors duration-150 shadow-xs">
+                                    Daftar Majikan
                                 </a>
                             </div>
                         @endif
@@ -382,17 +368,12 @@
                             <!-- Card Mockup 2: Mitra ART -->
                             <div class="bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50 border border-emerald-200/80 rounded-2xl p-3.5 shadow-2xs space-y-2.5">
                                 <div class="flex items-center justify-between">
-                                    <div class="flex items-center space-x-2.5">
-                                        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm font-black shadow-xs">
-                                            🧹
-                                        </div>
-                                        <div>
-                                            <span class="text-xs font-extrabold text-slate-900 block leading-tight">Untuk Mitra ART</span>
-                                            <span class="text-[10px] text-slate-500 block leading-tight">Cari kerja & upah bersih 85% pasti cair</span>
-                                        </div>
+                                    <div>
+                                        <span class="text-xs font-bold text-slate-900 block leading-tight">Untuk Mitra ART</span>
+                                        <span class="text-[11px] text-slate-500 block leading-tight mt-0.5">Upah bersih 85% diterima langsung ke rekening</span>
                                     </div>
-                                    <span class="text-[9px] font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full flex items-center">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span> Buka Lowongan
+                                    <span class="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">
+                                        Mitra ART
                                     </span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 pt-0.5">
@@ -462,8 +443,10 @@
                         Platform pencarian dan pemesanan Asisten Rumah Tangga harian & mingguan resmi dengan perlindungan Rekening Bersama dan garansi penggantian mitra.
                     </p>
                     <div class="flex items-center space-x-2 pt-1 text-xs text-emerald-400 font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span>100% Pembayaran Rekber Amanah</span>
+                        <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                        <span>Pembayaran Dilindungi Rekening Bersama</span>
                     </div>
                 </div>
 

@@ -79,11 +79,13 @@
                              alt="{{ $worker->fullname }}" 
                              class="w-full h-full object-cover">
                     @else
-                        <div class="flex flex-col items-center justify-center text-slate-400">
-                            <svg class="w-20 h-20 mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                            </svg>
-                            <span class="text-xs font-semibold">Foto Profil Resmi</span>
+                        <div class="flex flex-col items-center justify-center px-4">
+                            <div class="w-28 h-28 rounded-full bg-slate-200/90 border-4 border-white shadow-xs flex items-end justify-center overflow-hidden">
+                                <svg class="w-24 h-24 text-slate-400 translate-y-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.418 0-8 2.462-8 5.5V21h16v-1.25c0-3.038-3.582-5.5-8-5.5Z"/>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-medium text-slate-400 mt-3">Belum ada foto profil</span>
                         </div>
                     @endif
                     

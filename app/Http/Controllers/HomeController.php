@@ -4,39 +4,49 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Worker;
+use App\Models\Rating;
 use App\Models\ContactMessage;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        // Hanya mengambil worker aktif yang sudah diset harga di tabel price_worker (harga > 0)
-        $workers = Worker::with([
+        $activeWorkerBase = Worker::where('status_worker', 'AKTIF')
+            ->whereHas('prices', function ($q) {
+                $q->where('harga', '>', 0);
+            });
+
+        // Prioritaskan worker yang sudah terverifikasi tampil di urutan terdepan
+        $workers = (clone $activeWorkerBase)
+            ->with([
                 'prices' => function ($q) {
                     $q->where('harga', '>', 0);
                 },
                 'ratings.user'
             ])
-            ->where('status_worker', 'AKTIF')
-            ->whereHas('prices', function ($q) {
-                $q->where('harga', '>', 0);
-            })
+            ->orderByRaw("CASE WHEN status_data = 'sudah terverifikasi' THEN 0 ELSE 1 END")
             ->latest()
             ->take(4)
             ->get();
 
         // Mengambil daftar provinsi yang pekerjanya aktif dan sudah memiliki harga
-        $provinsis = Worker::where('status_worker', 'AKTIF')
-            ->whereHas('prices', function ($q) {
-                $q->where('harga', '>', 0);
-            })
+        $provinsis = (clone $activeWorkerBase)
             ->select('provinsi')
             ->distinct()
             ->whereNotNull('provinsi')
             ->orderBy('provinsi')
             ->pluck('provinsi');
 
-        return view('home', compact('workers', 'provinsis'));
+        $reviewCount = Rating::count();
+        $stats = [
+            'active_workers'   => (clone $activeWorkerBase)->count(),
+            'verified_workers' => (clone $activeWorkerBase)->where('status_data', 'sudah terverifikasi')->count(),
+            'provinces_count'  => $provinsis->count(),
+            'review_count'     => $reviewCount,
+            'avg_rating'       => $reviewCount > 0 ? round((float) Rating::avg('rating'), 1) : null,
+        ];
+
+        return view('home', compact('workers', 'provinsis', 'stats'));
     }
 
     public function contact()

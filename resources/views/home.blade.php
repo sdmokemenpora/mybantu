@@ -1,83 +1,102 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="space-y-16 pb-16">
-    
-    <!-- HERO SECTION (High-Trust, Clean Architecture) -->
-    <section class="relative bg-gradient-to-b from-white via-slate-50 to-blue-50/30 border-b border-slate-200/60 pt-10 pb-16 px-4 sm:px-6 lg:px-8">
+<div class="pb-16">
+
+    <!-- 1. HERO SECTION: Trust-First & Direct Search -->
+    <section class="bg-stone-50/80 border-b border-slate-200/80 pt-10 pb-14 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                
-                <!-- Hero Left: Value Proposition -->
-                <div class="lg:col-span-7 space-y-6 text-left">
-                    <div class="inline-flex items-center space-x-2 bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold px-3.5 py-1.5 rounded-full shadow-2xs">
-                        <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-                        <span>Platform Jasa ART Resmi & Bergaransi</span>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+                <!-- Hero Left: Clear Value Proposition -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center space-x-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-3 py-1 rounded-md">
+                        <svg class="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                        <span>Dilindungi Sistem Rekening Bersama (Rekber)</span>
                     </div>
 
-                    <h1 class="text-3xl sm:text-5xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
-                        Asisten Rumah Tangga Terpercaya, <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Aman & Terverifikasi</span>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.12]">
+                        Asisten Rumah Tangga Terpercaya untuk <span class="text-blue-700">Kenyamanan Keluarga</span>
                     </h1>
 
-                    <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl font-normal">
-                        Dapatkan Asisten Rumah Tangga harian dan mingguan yang telah melalui verifikasi identitas resmi (KTP & SKCK). Dilindungi 100% oleh sistem <strong class="text-slate-900 font-semibold">Rekening Bersama (Rekber)</strong>.
+                    <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl">
+                        Pesan Mitra ART harian maupun mingguan dengan tarif transparan. Dana ditahan aman di Rekber MyBantu dan baru diteruskan setelah pekerjaan selesai sesuai kesepakatan.
                     </p>
 
-                    <!-- Trust Checklist Items -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs sm:text-sm font-semibold text-slate-700">
-                        <div class="flex items-center space-x-2.5">
-                            <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</div>
-                            <span>Verifikasi KTP & Berkas Resmi</span>
+                    <!-- Concise 3-Point Trust List -->
+                    <ul class="flex flex-wrap gap-x-6 gap-y-2.5 text-sm font-medium text-slate-700 pt-1">
+                        <li class="inline-flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Pemeriksaan KTP &amp; SKCK</span>
+                        </li>
+                        <li class="inline-flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Gaji Cair Pasca Selesai</span>
+                        </li>
+                        <li class="inline-flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Tarif Jelas Tanpa Biaya Tersembunyi</span>
+                        </li>
+                    </ul>
+
+                    <!-- Real Verifiable Metrics Strip (From Database) -->
+                    <div class="pt-5 border-t border-slate-200/80 grid grid-cols-3 gap-6 max-w-lg">
+                        <div>
+                            <p class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['active_workers'] ?? ($workers->count() ?? 0) }}</p>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Mitra ART Aktif</p>
                         </div>
-                        <div class="flex items-center space-x-2.5">
-                            <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</div>
-                            <span>Garansi Penggantian Pekerja</span>
+                        <div>
+                            <p class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['provinces_count'] ?? ($provinsis->count() ?? 0) }}</p>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Provinsi Tersedia</p>
                         </div>
-                        <div class="flex items-center space-x-2.5">
-                            <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</div>
-                            <span>Rekber: Gaji Cair Setelah Kerja Selesai</span>
-                        </div>
-                        <div class="flex items-center space-x-2.5">
-                            <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</div>
-                            <span>Tarif Transparan Tanpa Biaya Tersembunyi</span>
+                        <div>
+                            @if(($stats['review_count'] ?? 0) > 0 && !empty($stats['avg_rating']))
+                                <p class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ number_format($stats['avg_rating'], 1) }}<span class="text-sm font-semibold text-slate-400">/5</span></p>
+                                <p class="text-xs text-slate-500 font-medium mt-0.5">Dari {{ $stats['review_count'] }} ulasan</p>
+                            @else
+                                <p class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['verified_workers'] ?? 0 }}</p>
+                                <p class="text-xs text-slate-500 font-medium mt-0.5">Mitra Terverifikasi</p>
+                            @endif
                         </div>
                     </div>
                 </div>
 
-                <!-- Hero Right: Quick Filter & Booking Card -->
+                <!-- Hero Right: Focused Province Search Card -->
                 <div class="lg:col-span-5">
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 border border-slate-200/80 relative">
-                        <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                    <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90">
+                        <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
                             <div>
-                                <h2 class="text-lg font-extrabold text-slate-900">Cari Asisten di Daerah Anda</h2>
-                                <p class="text-xs text-slate-500 mt-0.5">Temukan mitra ART yang berdomisili dekat lokasi hunian Anda</p>
+                                <h2 class="text-lg font-bold text-slate-900">Cari Mitra ART di Daerah Anda</h2>
+                                <p class="text-xs text-slate-500 mt-1">Pilih provinsi domisili untuk melihat daftar pekerja yang siap bertugas.</p>
                             </div>
-                            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                 </svg>
                             </div>
                         </div>
 
                         <form id="formProvinsi" onsubmit="handleProvinsiSearch(event)" class="space-y-4">
                             <div>
-                                <label for="selectProvinsi" class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">
-                                    Pilih Provinsi Domisili
+                                <label for="selectProvinsi" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Provinsi Domisili
                                 </label>
                                 <div class="relative">
-                                    <select id="selectProvinsi" class="w-full appearance-none bg-slate-50 border border-slate-300 hover:border-slate-400 focus:border-blue-600 focus:bg-white rounded-xl px-4 py-3 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition">
-                                        <option value="">-- Tampilkan Semua Provinsi --</option>
+                                    <select id="selectProvinsi" class="w-full appearance-none bg-slate-50 border border-slate-300 hover:border-slate-400 focus:border-blue-600 focus:bg-white rounded-xl px-4 py-3 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition">
+                                        <option value="">Tampilkan Semua Provinsi</option>
                                         @if(isset($provinsis) && $provinsis->count() > 0)
                                             @foreach($provinsis as $prov)
                                                 <option value="{{ Str::slug($prov) }}">{{ $prov }}</option>
                                             @endforeach
-                                        @else
-                                            <option value="dki-jakarta">DKI Jakarta</option>
-                                            <option value="jawa-barat">Jawa Barat</option>
-                                            <option value="jawa-tengah">Jawa Tengah</option>
-                                            <option value="jawa-timur">Jawa Timur</option>
-                                            <option value="banten">Banten</option>
                                         @endif
                                     </select>
                                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
@@ -88,24 +107,19 @@
                                 </div>
                             </div>
 
-                            <div class="pt-2">
-                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition duration-150 shadow-md shadow-blue-600/25 flex items-center justify-center space-x-2">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                                    </svg>
-                                    <span>Temukan Pekerja Tersedia</span>
-                                </button>
-                            </div>
+                            <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition-colors duration-150 shadow-xs flex items-center justify-center space-x-2 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                <span>Cari Mitra ART</span>
+                            </button>
                         </form>
 
-                        <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs bg-slate-50/80 -mx-6 sm:-mx-8 -mb-6 sm:-mb-8 px-6 sm:px-8 py-3.5 rounded-b-3xl border-t border-slate-200/60">
-                            <span class="text-slate-600 flex items-center font-medium">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
-                                Ingin bekerja sebagai ART?
-                            </span>
-                            <a href="{{ route('register.seller') }}" class="font-bold text-emerald-700 hover:text-emerald-800 transition flex items-center space-x-1">
-                                <span>Gabung Mitra ART</span>
-                                <span>&rarr;</span>
+                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-slate-500">Ingin mendaftar sebagai Mitra ART?</span>
+                            <a href="{{ route('register.seller') }}" class="font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center space-x-1 transition-colors">
+                                <span>Daftar Mitra</span>
+                                <span aria-hidden="true">&rarr;</span>
                             </a>
                         </div>
                     </div>
@@ -115,283 +129,17 @@
         </div>
     </section>
 
-    <!-- SECTION STATS & TRUST BADGES -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-4">
-                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 text-xl font-black">
-                    🛡️
-                </div>
-                <div>
-                    <p class="text-xl sm:text-2xl font-black text-slate-900">100%</p>
-                    <p class="text-xs text-slate-500 font-medium">Garansi Rekber Aman</p>
-                </div>
-            </div>
-
-            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-4">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 text-xl font-black">
-                    📄
-                </div>
-                <div>
-                    <p class="text-xl sm:text-2xl font-black text-slate-900">KTP & SKCK</p>
-                    <p class="text-xs text-slate-500 font-medium">Verifikasi Berkas Lengkap</p>
-                </div>
-            </div>
-
-            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-4">
-                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0 text-xl font-black">
-                    ⭐
-                </div>
-                <div>
-                    <p class="text-xl sm:text-2xl font-black text-slate-900">4.9 / 5.0</p>
-                    <p class="text-xs text-slate-500 font-medium">Rating Kepuasan Majikan</p>
-                </div>
-            </div>
-
-            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-4">
-                <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0 text-xl font-black">
-                    ⚡
-                </div>
-                <div>
-                    <p class="text-xl sm:text-2xl font-black text-slate-900">Cepat</p>
-                    <p class="text-xs text-slate-500 font-medium">Pesan Harian & Mingguan</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- SECTION PILIHAN AKSES: GABUNG MITRA ART vs DAFTAR MAJIKAN & MASUK (MOCKUP DISPLAY) -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-10 space-y-3">
-            <span class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200/80 px-3.5 py-1.5 rounded-full shadow-2xs">
-                <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-                <span>Mulai Bersama MyBantu</span>
-            </span>
-            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                Pilih Peran Anda di Platform Kami
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xl mx-auto">
-                Apakah Anda seorang majikan yang membutuhkan asisten rumah tangga terpercaya, atau pekerja yang ingin mendapatkan penghasilan pasti?
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-            
-            <!-- MOCKUP CARD 1: JALUR MAJIKAN (Pemberi Kerja) -->
-            <div class="bg-gradient-to-br from-white via-slate-50/60 to-blue-50/30 rounded-3xl p-6 sm:p-8 border border-slate-200/90 hover:border-blue-300 transition-all duration-300 shadow-sm hover:shadow-xl flex flex-col justify-between group relative overflow-hidden">
-                <!-- Ambient Glow Effect -->
-                <div class="absolute -top-12 -right-12 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-blue-500/15 transition-all duration-300"></div>
-
-                <div class="space-y-6 relative">
-                    <!-- Top Badge & Header -->
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-700 text-white flex items-center justify-center text-xl font-black shadow-md shadow-blue-500/25 group-hover:scale-105 transition-transform duration-200">
-                                👨‍💼
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-extrabold text-slate-900">Untuk Majikan & Keluarga</h3>
-                                <p class="text-xs text-slate-500">Mencari bantuan pekerjaan rumah tangga</p>
-                            </div>
-                        </div>
-                        <span class="inline-flex items-center text-[10px] font-extrabold text-blue-700 bg-blue-100/80 border border-blue-200 px-3 py-1 rounded-full">
-                            Pemberi Kerja
-                        </span>
-                    </div>
-
-                    <!-- Value Proposition -->
-                    <div class="space-y-2">
-                        <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
-                            Rekrut ART Terverifikasi dengan Garansi Rekber Aman 100%
-                        </h4>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Pesan asisten rumah tangga harian atau mingguan yang telah melewati verifikasi KTP & SKCK. Dana aman tersimpan di Rekber resmi sampai tugas selesai tuntas.
-                        </p>
-                    </div>
-
-                    <!-- UI MOCKUP PREVIEW WIDGET: Booking Ticket Simulation -->
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
-                        <div class="flex items-center justify-between text-[11px] pb-2 border-b border-slate-100">
-                            <span class="font-bold text-slate-700 flex items-center">
-                                <span class="w-2 h-2 rounded-full bg-blue-600 mr-1.5"></span>
-                                Simulasi Kartu Pemesanan
-                            </span>
-                            <span class="font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md text-[10px]">
-                                ✓ Rekber Terlindungi
-                            </span>
-                        </div>
-                        <div class="flex items-center space-x-3">
-                            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center font-bold text-sm border border-slate-200">
-                                👩‍🍳
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-xs font-bold text-slate-900 truncate">Siti Aminah • ART Terverifikasi</p>
-                                <p class="text-[10px] text-slate-500 flex items-center space-x-1 mt-0.5">
-                                    <span class="text-amber-500 font-bold">★ 4.9</span>
-                                    <span>(18 ulasan puas)</span>
-                                    <span>•</span>
-                                    <span>Siap Kerja Harian/Mingguan</span>
-                                </p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between text-[10px] pt-1 text-slate-500 bg-slate-50 p-2 rounded-xl border border-slate-100">
-                            <span>🛡️ Garansi Penggantian ART</span>
-                            <span class="font-bold text-blue-700">Dana Cair Pasca Selesai</span>
-                        </div>
-                    </div>
-
-                    <!-- Checklist -->
-                    <div class="space-y-2 pt-1 text-xs font-semibold text-slate-700">
-                        <div class="flex items-center space-x-2">
-                            <div class="w-4 h-4 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-bold">✓</div>
-                            <span>Pilih langsung ART terdekat sesuai kabupaten & provinsi domisili</span>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <div class="w-4 h-4 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-bold">✓</div>
-                            <span>Uang aman di Rekber: bayar di awal, diteruskan saat pekerjaan tuntas</span>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <div class="w-4 h-4 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-bold">✓</div>
-                            <span>Rating & ulasan transparan dari sesama majikan</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Call To Action Buttons (Majikan) -->
-                <div class="pt-6 mt-6 border-t border-slate-100 space-y-2.5">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <a href="{{ route('register') }}" 
-                           class="w-full text-center bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-xs sm:text-sm transition-all duration-200 shadow-md shadow-blue-500/25 hover:shadow-lg hover:shadow-blue-500/35 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center space-x-1.5">
-                            <span>Daftar Akun Majikan</span>
-                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                            </svg>
-                        </a>
-                        <a href="{{ route('login', ['role' => 'user']) }}" 
-                           class="w-full text-center bg-white hover:bg-slate-100 text-slate-800 font-bold py-3.5 px-4 rounded-xl text-xs sm:text-sm transition duration-150 border border-slate-200/90 shadow-2xs hover:shadow-xs flex items-center justify-center space-x-1.5">
-                            <svg class="w-4 h-4 text-slate-400 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-                            </svg>
-                            <span>Masuk Akun Majikan</span>
-                        </a>
-                    </div>
-                    <p class="text-[11px] text-center text-slate-400">Pendaftaran cepat hanya butuh KTP & kontak aktif</p>
-                </div>
-            </div>
-
-            <!-- MOCKUP CARD 2: JALUR MITRA ART (Pekerja / Penyedia Jasa) -->
-            <div class="bg-gradient-to-br from-white via-slate-50/60 to-emerald-50/30 rounded-3xl p-6 sm:p-8 border border-slate-200/90 hover:border-emerald-300 transition-all duration-300 shadow-sm hover:shadow-xl flex flex-col justify-between group relative overflow-hidden">
-                <!-- Ambient Glow Effect -->
-                <div class="absolute -top-12 -right-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/15 transition-all duration-300"></div>
-
-                <div class="space-y-6 relative">
-                    <!-- Top Badge & Header -->
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-emerald-700 text-white flex items-center justify-center text-xl font-black shadow-md shadow-emerald-500/25 group-hover:scale-105 transition-transform duration-200">
-                                🧹
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-extrabold text-slate-900">Untuk Mitra ART & Pekerja</h3>
-                                <p class="text-xs text-slate-500">Mencari penghasilan & pekerjaan terpercaya</p>
-                            </div>
-                        </div>
-                        <span class="inline-flex items-center text-[10px] font-extrabold text-emerald-800 bg-emerald-100/80 border border-emerald-200 px-3 py-1 rounded-full space-x-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>Buka Lowongan</span>
-                        </span>
-                    </div>
-
-                    <!-- Value Proposition -->
-                    <div class="space-y-2">
-                        <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
-                            Bekerja Fleksibel, Upah Bersih 85% Pasti Cair Tanpa Potongan Liar
-                        </h4>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Tentukan sendiri jadwal kerja Anda (Harian / Mingguan). Setiap upah hasil kerja Anda dijamin 100% aman di Rekber dan langsung dapat dicairkan ke rekening bank atau e-wallet Anda.
-                        </p>
-                    </div>
-
-                    <!-- UI MOCKUP PREVIEW WIDGET: Payout Voucher Simulation -->
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
-                        <div class="flex items-center justify-between text-[11px] pb-2 border-b border-slate-100">
-                            <span class="font-bold text-slate-700 flex items-center">
-                                <span class="w-2 h-2 rounded-full bg-emerald-600 mr-1.5"></span>
-                                Simulasi Pencairan Upah Mitra
-                            </span>
-                            <span class="font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md text-[10px]">
-                                Potongan Transparan 15%
-                            </span>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-[10px] text-slate-400 uppercase font-semibold">Total Nilai Transaksi</p>
-                                <p class="text-xs font-bold text-slate-700 line-through">Rp 300.000</p>
-                            </div>
-                            <div class="text-right">
-                                <p class="text-[10px] text-emerald-600 uppercase font-bold">Upah Bersih Diterima (85%)</p>
-                                <p class="text-base font-black text-emerald-700">Rp 255.000</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between text-[10px] pt-1 text-slate-500 bg-slate-50 p-2 rounded-xl border border-slate-100">
-                            <span>🏦 Transfer ke: BCA / Mandiri / BRI / E-Wallet</span>
-                            <span class="font-bold text-emerald-700">Langsung Masuk Rekening</span>
-                        </div>
-                    </div>
-
-                    <!-- Checklist -->
-                    <div class="space-y-2 pt-1 text-xs font-semibold text-slate-700">
-                        <div class="flex items-center space-x-2">
-                            <div class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold">✓</div>
-                            <span>Pencairan dana langsung ke rekening bank atau dompet digital pilihan Anda</span>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <div class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold">✓</div>
-                            <span>Tentukan tarif Anda sendiri secara bebas melalui panel pengaturan profil</span>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <div class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold">✓</div>
-                            <span>Perlindungan resmi tanpa risiko upah tidak dibayar oleh majikan</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Call To Action Buttons (Mitra ART) -->
-                <div class="pt-6 mt-6 border-t border-slate-100 space-y-2.5">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <a href="{{ route('register.seller') }}" 
-                           class="w-full text-center bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-xs sm:text-sm transition-all duration-200 shadow-md shadow-emerald-500/25 hover:shadow-lg hover:shadow-emerald-500/35 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center space-x-1.5">
-                            <span>Gabung Mitra ART Sekarang</span>
-                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                            </svg>
-                        </a>
-                        <a href="{{ route('login', ['role' => 'worker']) }}" 
-                           class="w-full text-center bg-white hover:bg-slate-100 text-slate-800 font-bold py-3.5 px-4 rounded-xl text-xs sm:text-sm transition duration-150 border border-slate-200/90 shadow-2xs hover:shadow-xs flex items-center justify-center space-x-1.5">
-                            <svg class="w-4 h-4 text-slate-400 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-                            </svg>
-                            <span>Masuk Panel Mitra ART</span>
-                        </a>
-                    </div>
-                    <p class="text-[11px] text-center text-slate-400">Pendaftaran gratis tanpa biaya pendaftaran di muka</p>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- SECTION REKOMENDASI WORKER TERBAIK -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- 2. KATALOG MITRA ART (Product-First: Directly After Hero) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
             <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">Pilihan Siap Kerja</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Rekomendasi Mitra ART Terbaik</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">Pekerja telah siap dengan data terverifikasi dan siap membantu kenyamanan rumah Anda</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Katalog Mitra Aktif</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tracking-tight">Rekomendasi Mitra ART</h2>
+                <p class="text-sm text-slate-500 mt-1">Mitra aktif yang siap dipesan harian maupun mingguan. Periksa lencana verifikasi pada setiap profil.</p>
             </div>
-            <a href="{{ route('product') }}" class="inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-700 group transition">
-                <span>Lihat Seluruh Pekerja</span>
-                <svg class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <a href="{{ route('product') }}" class="inline-flex items-center text-sm font-semibold text-blue-700 hover:text-blue-800 group transition-colors">
+                <span>Lihat Seluruh Mitra</span>
+                <svg class="w-4 h-4 ml-1.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                 </svg>
             </a>
@@ -403,117 +151,113 @@
                     $activePrices = $worker->prices->filter(fn($p) => $p->harga > 0);
                     $minPrice = $activePrices->min('harga') ?? 0;
                     $minPriceRow = $activePrices->firstWhere('harga', $minPrice);
-                    $avgRating = $worker->ratings && $worker->ratings->count() > 0 ? round($worker->ratings->avg('rating'), 1) : 0;
+                    $priceTypes = $activePrices->pluck('tipe_pekerjaan')->map(fn($t) => trim($t))->unique()->values();
+                    $avgRating = $worker->ratings && $worker->ratings->count() > 0 ? round($worker->ratings->avg('rating'), 1) : null;
                     $reviewCount = $worker->ratings ? $worker->ratings->count() : 0;
+                    $isVerified = ($worker->status_data ?? '') === 'sudah terverifikasi';
                 @endphp
-                <div class="bg-white rounded-3xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-200 border border-slate-200/80 flex flex-col justify-between group">
+                <article class="bg-white rounded-2xl overflow-hidden border border-slate-200/90 hover:border-slate-300 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 flex flex-col justify-between group">
                     <div>
-                        <!-- Foto Worker Frame -->
+                        <!-- Foto Worker -->
                         <div class="h-52 bg-slate-100 relative overflow-hidden">
                             @if(!empty($worker->foto_path))
-                                <img src="{{ asset('storage/' . $worker->foto_path) }}" 
-                                     alt="{{ $worker->fullname }}" 
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                <img src="{{ asset('storage/' . $worker->foto_path) }}"
+                                     alt="Foto profil {{ $worker->fullname }}"
+                                     class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
                             @else
-                                <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 bg-gradient-to-br from-slate-100 to-slate-200">
-                                    <svg class="w-12 h-12 mb-1 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                                    </svg>
-                                    <span class="text-[11px] font-semibold text-slate-400">Foto Terverifikasi</span>
+                                <div class="w-full h-full flex flex-col items-center justify-center bg-slate-100/90 px-4">
+                                    <div class="w-20 h-20 rounded-full bg-slate-200/90 border-2 border-white shadow-xs flex items-end justify-center overflow-hidden">
+                                        <svg class="w-16 h-16 text-slate-400 translate-y-1.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.418 0-8 2.462-8 5.5V21h16v-1.25c0-3.038-3.582-5.5-8-5.5Z"/>
+                                        </svg>
+                                    </div>
+                                    <span class="text-[11px] font-medium text-slate-400 mt-2.5">Belum ada foto profil</span>
                                 </div>
                             @endif
 
-                            <!-- Status Badge Floating -->
+                            <!-- Single Clean Verification Badge -->
                             <div class="absolute top-3 left-3">
-                                @if(($worker->status_data ?? '') === 'sudah terverifikasi')
-                                    <span class="inline-flex items-center text-[10px] font-bold bg-emerald-500/95 text-white px-2.5 py-1 rounded-full shadow-sm">
-                                        ✓ Terverifikasi
+                                @if($isVerified)
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-700 text-white px-2.5 py-1 rounded-md shadow-xs">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                        Terverifikasi
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center text-[10px] font-bold bg-amber-500/95 text-white px-2.5 py-1 rounded-full shadow-sm">
-                                        Sedang Verifikasi
+                                    <span class="inline-flex items-center text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-md shadow-xs">
+                                        Proses Verifikasi
                                     </span>
                                 @endif
-                            </div>
-
-                            <div class="absolute top-3 right-3">
-                                <span class="text-[10px] font-bold bg-slate-900/80 backdrop-blur-xs text-white px-2 py-0.5 rounded-md">
-                                    {{ $worker->status_worker ?? 'AKTIF' }}
-                                </span>
                             </div>
                         </div>
 
                         <!-- Info Worker -->
                         <div class="p-5 space-y-3">
-                            <div>
-                                <div class="flex items-center justify-between gap-2">
-                                    <h3 class="font-bold text-slate-900 text-base leading-snug group-hover:text-blue-600 transition truncate">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-slate-900 text-base leading-snug group-hover:text-blue-700 transition-colors truncate">
                                         {{ $worker->fullname }}
                                     </h3>
-                                    <div class="flex items-center space-x-1 text-amber-500 font-bold text-xs flex-shrink-0 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200/60">
-                                        <span>★</span>
-                                        <span class="text-slate-800">{{ $avgRating > 0 ? number_format($avgRating, 1) : '5.0' }}</span>
-                                    </div>
-                                </div>
-                                <div class="flex items-center justify-between mt-1 text-xs text-slate-500">
-                                    <p class="flex items-center truncate">
+                                    <p class="flex items-center text-xs text-slate-500 mt-1 truncate">
                                         <svg class="w-3.5 h-3.5 mr-1 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                                         </svg>
                                         <span class="truncate">{{ $worker->kabupaten }}, {{ $worker->provinsi }}</span>
                                     </p>
-                                    @if($reviewCount > 0)
-                                        <span class="text-[10px] text-slate-400 flex-shrink-0">({{ $reviewCount }} ulasan)</span>
+                                </div>
+
+                                @if($reviewCount > 0 && $avgRating !== null)
+                                    <div class="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md flex-shrink-0">
+                                        <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                        </svg>
+                                        <span>{{ number_format($avgRating, 1) }}</span>
+                                        <span class="text-slate-400 font-normal">({{ $reviewCount }})</span>
+                                    </div>
+                                @else
+                                    <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md flex-shrink-0">
+                                        Mitra Baru
+                                    </span>
+                                @endif
+                            </div>
+
+                            <!-- Single Clean Price Block (No Duplication) -->
+                            <div class="pt-3 border-t border-slate-100 flex items-baseline justify-between gap-2">
+                                <div>
+                                    <p class="text-[11px] text-slate-400 font-medium">
+                                        {{ $priceTypes->isNotEmpty() ? $priceTypes->implode(' & ') : 'Layanan ART' }}
+                                    </p>
+                                    @if($minPrice > 0)
+                                        <p class="text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">
+                                            Rp {{ number_format($minPrice, 0, ',', '.') }}
+                                            <span class="text-xs font-normal text-slate-500">/{{ $minPriceRow && stripos($minPriceRow->tipe_pekerjaan, 'mingguan') !== false ? 'minggu' : 'hari' }}</span>
+                                        </p>
                                     @endif
                                 </div>
                             </div>
-
-                            <!-- List Opsi Harga dari Tabel price_worker -->
-                            <div class="space-y-1 pt-1 border-t border-slate-100">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Tarif Layanan:</span>
-                                <div class="flex flex-wrap gap-1.5">
-                                    @foreach($activePrices as $priceItem)
-                                        <span class="inline-flex items-center text-[10px] font-bold text-slate-800 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ stripos($priceItem->tipe_pekerjaan, 'mingguan') !== false ? 'bg-purple-500' : 'bg-emerald-500' }} mr-1"></span>
-                                            {{ $priceItem->tipe_pekerjaan }}: Rp {{ number_format($priceItem->harga, 0, ',', '.') }}
-                                        </span>
-                                    @endforeach
-                                </div>
-                            </div>
-
-                            <!-- Starting Price -->
-                            @if($minPrice > 0)
-                                <div class="pt-2 border-t border-slate-100 flex items-baseline justify-between text-xs">
-                                    <span class="text-slate-400 font-medium">Mulai dari</span>
-                                    <span class="font-extrabold text-blue-700 text-sm">
-                                        Rp {{ number_format($minPrice, 0, ',', '.') }}
-                                        <span class="text-[10px] text-slate-400 font-normal">
-                                            /{{ $minPriceRow && stripos($minPriceRow->tipe_pekerjaan, 'mingguan') !== false ? 'minggu' : 'hari' }}
-                                        </span>
-                                    </span>
-                                </div>
-                            @endif
                         </div>
                     </div>
 
-                    <!-- Button Pesan -->
-                    <div class="px-5 pb-5 pt-1">
-                        <a href="{{ route('product.detail', $worker->id) }}" 
-                           class="block w-full text-center bg-slate-900 hover:bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs transition duration-150 shadow-xs">
-                            Lihat Profil & Pesan
+                    <div class="px-5 pb-5">
+                        <a href="{{ route('product.detail', $worker->id) }}"
+                           class="block w-full text-center bg-slate-900 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-xs transition-colors duration-150">
+                            Lihat Profil &amp; Pesan
                         </a>
                     </div>
-                </div>
+                </article>
             @empty
-                <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-xs space-y-4">
-                    <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-2xl">
-                        👥
+                <div class="col-span-full bg-white rounded-2xl p-12 text-center border border-slate-200/80 space-y-4">
+                    <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
                     </div>
                     <div class="max-w-md mx-auto">
-                        <h3 class="text-base font-bold text-slate-800">Belum Ada Data Pekerja</h3>
-                        <p class="text-xs text-slate-500 mt-1">Saat ini belum ada data mitra asisten rumah tangga yang aktif. Daftarkan diri Anda sebagai mitra sekarang.</p>
+                        <h3 class="text-base font-bold text-slate-900">Belum Ada Mitra ART Aktif</h3>
+                        <p class="text-sm text-slate-500 mt-1">Saat ini belum ada data mitra asisten rumah tangga yang tersedia. Daftarkan diri Anda sebagai mitra sekarang.</p>
                     </div>
-                    <a href="{{ route('register.seller') }}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition">
+                    <a href="{{ route('register.seller') }}" class="inline-block bg-slate-900 hover:bg-blue-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition-colors">
                         Daftar Sebagai Mitra ART
                     </a>
                 </div>
@@ -521,44 +265,157 @@
         </div>
     </section>
 
-    <!-- SECTION CARA KERJA REKBER MYBANTU (Trust Assurance) -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
-            <div class="max-w-2xl mb-10 space-y-3">
-                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                    Perlindungan 100% Majikan & Mitra
-                </span>
-                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Bagaimana Sistem Rekber Melindungi Anda?</h2>
-                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                    Kami memastikan tidak ada pihak yang dirugikan. Uang Anda aman sampai pekerjaan benar-benar selesai dilakukan.
+    <!-- 3. CARA KERJA REKBER: Light Editorial Section (No Dark-on-Dark Stack) -->
+    <section class="bg-stone-50 border-y border-slate-200/80 py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="max-w-2xl mb-10 space-y-2">
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Perlindungan Transaksi</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Bagaimana Sistem Rekber Melindungi Anda</h2>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Dana majikan disimpan aman di rekening bersama hingga pekerjaan selesai, sehingga kedua belah pihak terlindungi secara adil.
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="bg-white/10 backdrop-blur-xs p-6 rounded-2xl border border-white/10 space-y-3">
-                    <div class="w-9 h-9 rounded-xl bg-blue-500 text-white font-extrabold flex items-center justify-center text-sm">1</div>
-                    <h3 class="font-bold text-sm text-white">Pilih & Buat Pesanan</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed">Pilih pekerja sesuai kriteria, tentukan tanggal mulai dan durasi (harian/mingguan).</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 space-y-3">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white font-bold text-xs tabular-nums">01</span>
+                    <h3 class="font-bold text-sm text-slate-900">Pilih &amp; Buat Pesanan</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Pilih mitra sesuai domisili, lalu tentukan tanggal mulai dan durasi kerja harian atau mingguan.</p>
                 </div>
 
-                <div class="bg-white/10 backdrop-blur-xs p-6 rounded-2xl border border-white/10 space-y-3">
-                    <div class="w-9 h-9 rounded-xl bg-blue-500 text-white font-extrabold flex items-center justify-center text-sm">2</div>
-                    <h3 class="font-bold text-sm text-white">Bayar ke Rekber</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed">Dana disimpan di rekening penampung resmi platform. Pekerja belum menerima uang sampai kerja selesai.</p>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 space-y-3">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white font-bold text-xs tabular-nums">02</span>
+                    <h3 class="font-bold text-sm text-slate-900">Bayar ke Rekber</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Selesaikan pembayaran melalui Midtrans (VA Bank, QRIS, atau gerai retail). Dana ditahan di sistem penampung.</p>
                 </div>
 
-                <div class="bg-white/10 backdrop-blur-xs p-6 rounded-2xl border border-white/10 space-y-3">
-                    <div class="w-9 h-9 rounded-xl bg-blue-500 text-white font-extrabold flex items-center justify-center text-sm">3</div>
-                    <h3 class="font-bold text-sm text-white">Pekerja Bertugas</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed">Mitra ART datang sesuai jadwal dan menyelesaikan tugas kerumahtanggaan Anda.</p>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 space-y-3">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white font-bold text-xs tabular-nums">03</span>
+                    <h3 class="font-bold text-sm text-slate-900">Mitra Bertugas</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Setelah pesanan dikonfirmasi, Mitra ART datang sesuai jadwal dan menyelesaikan pekerjaan rumah tangga.</p>
                 </div>
 
-                <div class="bg-white/10 backdrop-blur-xs p-6 rounded-2xl border border-white/10 space-y-3">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white font-extrabold flex items-center justify-center text-sm">4</div>
-                    <h3 class="font-bold text-sm text-white">Konfirmasi & Cair</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed">Setelah Anda puas dengan hasil kerja, konfirmasi di aplikasi dan dana diteruskan ke pekerja.</p>
+                <div class="bg-white p-6 rounded-2xl border border-emerald-200 space-y-3">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-700 text-white font-bold text-xs tabular-nums">04</span>
+                    <h3 class="font-bold text-sm text-slate-900">Konfirmasi &amp; Dana Cair</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Majikan mengonfirmasi pekerjaan selesai di aplikasi, kemudian upah diteruskan ke rekening Mitra ART.</p>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- 4. PILIH PERAN ANDA: Compact, Honest 2-Column Split -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+        <div class="max-w-2xl mb-10 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Mulai Bersama MyBantu</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Pilih Peran Anda di Platform</h2>
+            <p class="text-sm text-slate-600">Daftar sesuai kebutuhan Anda — baik mencari bantuan rumah tangga maupun menawarkan jasa sebagai Mitra ART.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+            <!-- Card 1: Majikan -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 flex flex-col justify-between space-y-6">
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Untuk Majikan &amp; Keluarga</h3>
+                                <p class="text-xs text-slate-500">Rekrut ART harian atau mingguan secara aman</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="space-y-2.5 text-sm text-slate-700">
+                        <li class="flex items-start space-x-2.5">
+                            <svg class="w-4 h-4 text-blue-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Pilih langsung mitra berdasarkan kabupaten dan provinsi domisili Anda.</span>
+                        </li>
+                        <li class="flex items-start space-x-2.5">
+                            <svg class="w-4 h-4 text-blue-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Pembayaran melalui Rekening Bersama: dana hanya cair setelah pekerjaan dikonfirmasi selesai.</span>
+                        </li>
+                        <li class="flex items-start space-x-2.5">
+                            <svg class="w-4 h-4 text-blue-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Pantau status pesanan, riwayat pembayaran, dan ulasan dalam satu dashboard.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="pt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+                    <a href="{{ route('register') }}"
+                       class="flex-1 text-center bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150">
+                        Daftar Akun Majikan
+                    </a>
+                    <a href="{{ route('login', ['role' => 'user']) }}"
+                       class="flex-1 text-center bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-4 rounded-xl text-sm border border-slate-200 transition-colors duration-150">
+                        Masuk Majikan
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 2: Mitra ART -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 flex flex-col justify-between space-y-6">
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Untuk Mitra ART &amp; Pekerja</h3>
+                                <p class="text-xs text-slate-500">Jadwal fleksibel dengan jaminan pembayaran pasti</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="space-y-2.5 text-sm text-slate-700">
+                        <li class="flex items-start space-x-2.5">
+                            <svg class="w-4 h-4 text-emerald-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Atur tarif harian dan mingguan Anda sendiri melalui panel profil mitra.</span>
+                        </li>
+                        <li class="flex items-start space-x-2.5">
+                            <svg class="w-4 h-4 text-emerald-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Upah bersih 85% diterima langsung ke rekening bank atau e-wallet setelah tugas tuntas (biaya layanan platform 15%).</span>
+                        </li>
+                        <li class="flex items-start space-x-2.5">
+                            <svg class="w-4 h-4 text-emerald-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Pendaftaran gratis tanpa biaya di muka dan terlindungi dari risiko upah tidak dibayar.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="pt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+                    <a href="{{ route('register.seller') }}"
+                       class="flex-1 text-center bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150">
+                        Gabung Mitra ART
+                    </a>
+                    <a href="{{ route('login', ['role' => 'worker']) }}"
+                       class="flex-1 text-center bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-4 rounded-xl text-sm border border-slate-200 transition-colors duration-150">
+                        Masuk Panel Mitra
+                    </a>
+                </div>
+            </div>
+
         </div>
     </section>
 
@@ -568,10 +425,10 @@
 <script>
     function handleProvinsiSearch(event) {
         event.preventDefault();
-        
+
         const selectElement = document.getElementById('selectProvinsi');
         const selectedValue = selectElement.value;
-        
+
         if (selectedValue) {
             window.location.href = "{{ url('/product/provinsi') }}/" + selectedValue;
         } else {
