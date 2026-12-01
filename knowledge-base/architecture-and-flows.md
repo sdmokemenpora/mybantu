@@ -12,18 +12,36 @@
 - `Province.php` & `Regency.php` — Data wilayah untuk filter & registrasi (`/api/wilayah/kabupaten`)
 - `ContactMessage.php` — Pesan dari halaman `/contact`
 - `SecurityLog.php` — Audit log autentikasi & brute force (`$timestamps = false`, tabel `security_logs`)
+- **SOP Penyedia Jasa (`sop_*`, `worker_sop_*`, `worker_sanctions`):**
+  - `SopSession.php` — 1 sesi SOP per `id_transaksi` + `work_date` (izin privasi, permintaan khusus, check-in/out GPS, status escrow 24 jam)
+  - `SopEvidence.php` — Bukti foto/video kamera live (cap waktu, GPS, SHA-256, disk privat `local`, retensi 30 hari)
+  - `SopTemplate.php` & `SopChecklistItem.php` — Template SOP standar (`Harian`/`Mingguan`) & item checklist per sesi termasuk permintaan khusus Majikan
+  - `SopReworkRequest.php` — Komplain *"Ada yang kurang"* dari Majikan (*re-work* gratis)
+  - `WorkerSopOnboarding.php` — Riwayat kuis SOP & tanda tangan digital Kode Etik ART
+  - `WorkerSanction.php` — Sanksi bertingkat Mitra (`peringatan`, `suspend`, `blokir`)
+  - `SopAudit.php` — Hasil audit acak kualitas SOP oleh Admin
 
 ## 2. Peta Controller (`app/Http/Controllers/`)
 - **Publik & Auth:**
-  - `HomeController` — `/`, `/contact`
+  - `HomeController` — `/`, `/contact` (menempelkan `distance_info` ke kartu ART saat lokasi pemesan diketahui)
   - `AuthController` — `/login`, `/logout`, `/worker/logout`, `/register` (terintegrasi `BruteForceMonitor`)
-  - `WorkerController` — `/product`, `/product/provinsi/{provinsi}`, `/product/worker/{id}`, `/register_seller`
+  - `WorkerController` — `/product`, `/product/provinsi/{provinsi}`, `/product/worker/{id}`, `/register_seller` (terintegrasi `LocationDistanceService` untuk perhitungan jarak `km`, estimasi waktu tiba, dan sorting `?sort=nearest|latest`)
+  - `SopMediaController` — `GET /sop/evidence/{evidence}` (otorisasi privat: hanya Majikan pemilik, ART pemilik, atau Admin; `410 Gone` bila sudah auto-purge 30 hari)
+- **Service (`app/Services/`):**
+  - `BruteForceMonitor` — deteksi & pencatatan brute force login
+  - `LocationDistanceService` — resolusi lokasi pemesan (GPS `?lat=&lng=`, pilihan manual `?origin=`, session `requester_location`, atau fallback profil Majikan `auth:web`), kalkulasi jarak jalan raya (Haversine × `1.25`), estimasi waktu tiba (`25 km/jam`), tier kedekatan, dan tautan rute Google Maps
+  - `WorkerAvailabilityService` — alur pemesanan Date-First & Location-First: resolusi rentang tanggal (`booking_search` di query/session), deteksi `worker_id` yang tidak available pada rentang tanggal (transaksi aktif `konfirmasi = 'Yes'` atau `Sudah Bayar` menunggu konfirmasi), pre-fill form detail, dan proteksi anti-double-booking di `TransactionController::storeOrder()`
+  - `SopWorkflowService` — inisialisasi sesi & checklist, check-in/out GPS, penyimpanan bukti privat, escrow gate `canReleaseEscrow()`, re-work, auto-approve 24 jam, dan purge retensi 30 hari
+  - `WorkerSopLevelService` — kalkulasi otomatis Level ART (`Baru`, `Terpercaya`, `Pro`) & `sop_compliance_score`
 - **Majikan (`middleware('auth:web')`):**
   - `UserProfileController` — `/profil`
-  - `TransactionController` — `/transaksi`, `/order/{workerId}`, `/transaksi/bayar/{idTransaksi}`, `/transaksi/bayar/{idTransaksi}/finish`, `/ganti-metode`, `/saldo`, `/selesaikan`, `/rating`, `/cancel`
+  - `TransactionController` — `/transaksi`, `/order/{workerId}` (membuat `sop_sessions`), `/transaksi/bayar/*`, `/selesaikan`, `/rating`, `/cancel`
+  - `CustomerSopReportController` — `/transaksi/{idTransaksi}/laporan-sop`, `/transaksi/{idTransaksi}/sop/approve`, `/transaksi/{idTransaksi}/sop/rework`, `/transaksi/riwayat-laporan`
   - `MidtransCallbackController` — `POST /midtrans/notification` (bebas CSRF di `bootstrap/app.php`)
 - **Worker (`middleware('auth:worker')`, prefix `/worker`):**
-  - `WorkerDashboardController` — `/worker/profile`, `/worker/transaksi`, `/worker/pendapatan`
+  - `WorkerDashboardController` — `/worker/profile`, `/worker/transaksi` (gerbang onboarding/suspend pada `konfirmasi_iya`, escrow gate SOP pada `cairkanDana`), `/worker/pendapatan`
+  - `WorkerSopController` — `/worker/transaksi/{idTransaksi}/sop` (Wizard 4 langkah + kamera live + IndexedDB offline queue)
+  - `WorkerOnboardingController` — `/worker/onboarding` (kuis SOP 5 soal & tanda tangan digital Kode Etik)
 - **Admin (prefix `/admin`):**
   - `Admin\AdminAuthController` — `/admin/login`, `/admin/logout` (terintegrasi `BruteForceMonitor`)
   - `Admin\AdminDashboardController` — `/admin/dashboard`
@@ -32,6 +50,10 @@
   - `Admin\AdminBestController` — `/admin/best`
   - `Admin\AdminManagementController` — CRUD admin (`/admin/admins/*`)
   - `Admin\AdminSecurityLogController` — `/admin/security-logs` (`admin.security-logs.index`)
+  - `Admin\AdminSopAuditController` — `/admin/sop-audits` (audit acak kualitas SOP & sanksi bertingkat)
+- **Scheduled Artisan Commands (`routes/console.php`):**
+  - `sop:auto-approve` (tiap jam) — menyetujui otomatis sesi SOP >24 jam tanpa komplain terbuka
+  - `sop:purge-expired-evidence` (tiap hari) — menghapus file media bukti >30 hari sesuai kebijakan privasi
 
 ## 3. Alur Pemesanan & Pembayaran Midtrans Sandbox
 1. Majikan login (`auth:web`) → memilih worker `AKTIF` → submit `POST /order/{workerId}` (`TransactionController::storeOrder`).

@@ -66,10 +66,21 @@
         </div>
     </section>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+        <!-- BAR LOKASI PEMESAN & URUTKAN TERDEKAT -->
+        @include('partials.requester-location-bar', [
+            'requesterLocation' => $requesterLocation ?? null,
+            'sort' => $sort ?? 'latest',
+            'selectableLocations' => $selectableLocations ?? [],
+            'baseUrl' => route('product.provinsi', $slug),
+        ])
+
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             @forelse($workers as $w)
-                @include('partials.worker-card', ['worker' => $w])
+                @include('partials.worker-card', [
+                    'worker' => $w,
+                    'isClosest' => (($sort ?? '') === 'nearest' && $loop->first && !empty($w->distance_info) && ($w->distance_info['distance_km'] ?? 999) <= 25),
+                ])
             @empty
                 <div class="col-span-full bg-white rounded-3xl p-12 text-center border-2 border-ocean-100 shadow-soft space-y-4">
                     <div class="w-14 h-14 rounded-2xl bg-ocean-50 text-ocean-600 border border-ocean-200 flex items-center justify-center mx-auto">

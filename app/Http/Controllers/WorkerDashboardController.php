@@ -9,10 +9,13 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Province;
 use App\Models\Regency;
+use App\Models\SopSession;
+use App\Services\SopWorkflowService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -367,6 +370,15 @@ class WorkerDashboardController extends Controller
         }
 
         if ($action === 'konfirmasi' || $action === 'konfirmasi_iya') {
+            if ($worker->isSuspended()) {
+                return back()->with('error', 'Akun Mitra Anda sedang dalam masa suspend hingga ' . $worker->suspended_until->format('d M Y H:i') . ' WIB sehingga belum dapat menerima pesanan baru.');
+            }
+
+            if (Schema::hasColumn('workers', 'sop_onboarding_passed') && !$worker->sop_onboarding_passed) {
+                return redirect()->route('worker.onboarding')
+                    ->with('error', 'Selesaikan Onboarding Kuis SOP & Tanda Tangan Kode Etik terlebih dahulu sebelum menerima pesanan Majikan.');
+            }
+
             $firstTrx = Transaction::where('id_transaksi', $idTransaksi)
                 ->where('worker_id', $worker->id)
                 ->first();
@@ -455,6 +467,11 @@ class WorkerDashboardController extends Controller
         }
 
         if ($action === 'mulai_kerja') {
+            if (SopWorkflowService::tablesReady() && SopSession::where('id_transaksi', $idTransaksi)->where('worker_id', $worker->id)->exists()) {
+                return redirect()->route('worker.sop.wizard', ['idTransaksi' => $idTransaksi, 'step' => 1])
+                    ->with('info', 'Silakan lakukan Check-in GPS & Foto Kondisi Awal melalui Panduan SOP Kerja.');
+            }
+
             $firstTrx = Transaction::where('id_transaksi', $idTransaksi)
                 ->where('worker_id', $worker->id)
                 ->first();
@@ -477,6 +494,11 @@ class WorkerDashboardController extends Controller
         }
 
         if ($action === 'selesai_kerja') {
+            if (SopWorkflowService::tablesReady() && SopSession::where('id_transaksi', $idTransaksi)->where('worker_id', $worker->id)->exists()) {
+                return redirect()->route('worker.sop.wizard', ['idTransaksi' => $idTransaksi, 'step' => 4])
+                    ->with('info', 'Lengkapi Checklist & Foto Kondisi Akhir lalu kirim laporan Check-out agar Majikan dapat mengonfirmasi selesai.');
+            }
+
             $firstTrx = Transaction::where('id_transaksi', $idTransaksi)
                 ->where('worker_id', $worker->id)
                 ->first();
@@ -506,7 +528,7 @@ class WorkerDashboardController extends Controller
      * Proses Pencairan Pembayaran oleh Worker
      * Worker memasukkan rekening & bank tujuan, sistem memotong 15% fee platform dan mentransfer 85% ke worker
      */
-    public function cairkanDana(Request $request, $idTransaksi)
+    public function cairkanDana(Request $request, SopWorkflowService $sopService, $idTransaksi)
     {
         $worker = Auth::guard('worker')->user();
 
@@ -515,6 +537,12 @@ class WorkerDashboardController extends Controller
             'no_rekening'   => 'required|string|max:50',
             'nama_rekening' => 'required|string|max:100',
         ]);
+
+        // Escrow Gate SOP: pastikan bukti SOP & konfirmasi Majikan (atau auto-approve 24 jam) sudah terpenuhi
+        $escrowCheck = $sopService->canReleaseEscrow($idTransaksi);
+        if (!$escrowCheck['allowed']) {
+            return back()->with('error', $escrowCheck['reason']);
+        }
 
         $firstTrx = Transaction::where('id_transaksi', $idTransaksi)
             ->where('worker_id', $worker->id)

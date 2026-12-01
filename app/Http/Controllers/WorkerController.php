@@ -8,6 +8,9 @@ use App\Models\PriceWorker;
 use App\Models\Rating;
 use App\Models\Province;
 use App\Models\Regency;
+use App\Services\LocationDistanceService;
+use App\Services\WorkerAvailabilityService;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -442,9 +445,9 @@ class WorkerController extends Controller
 
     /**
      * Tampilkan Halaman Daftar Pekerja / ART (`/product`)
-     * Dengan navigasi 3 tingkat Jabodetabek (Area -> Kota/Kabupaten -> Kecamatan)
+     * Alur Date-First & Location-First: Pilih Tanggal -> Pilih Lokasi -> Tampilkan ART Available urut Jarak Terdekat
      */
-    public function index(Request $request)
+    public function index(Request $request, LocationDistanceService $distanceService, WorkerAvailabilityService $availabilityService)
     {
         $jabodetabekAreas = self::jabodetabekAreas();
 
@@ -453,50 +456,120 @@ class WorkerController extends Controller
         $kecamatanParam = trim((string) $request->query('kecamatan', ''));
         [$selectedArea, $selectedSubregion, $selectedKecamatan] = $this->resolveLocationFilters($areaParam, $wilayahParam, $kecamatanParam);
 
-        $query = Worker::with([
-                'prices' => function ($q) {
+        // Langkah 1: Tanggal & Durasi Kerja
+        $bookingSearch = $availabilityService->resolveBookingSearch($request);
+
+        // Langkah 2: Lokasi Pemesan (GPS / Pilihan Area / Session / Profil / Fallback Filter Wilayah)
+        $requesterLocation = $distanceService->resolveRequesterLocation($request);
+        if ($requesterLocation === null && ($selectedKecamatan !== '' || $selectedSubregion !== '' || $selectedArea !== '')) {
+            $labelTarget = $selectedKecamatan !== ''
+                ? $selectedKecamatan
+                : ($selectedSubregion !== '' ? $selectedSubregion : $selectedArea);
+            $coords = $distanceService->resolveCoordinates($selectedSubregion ?: $selectedArea, null, $selectedKecamatan ?: null);
+            if ($coords !== null) {
+                $requesterLocation = [
+                    'lat' => $coords[0],
+                    'lng' => $coords[1],
+                    'label' => $labelTarget,
+                    'source' => 'manual',
+                ];
+            }
+        }
+
+        $selectableLocations = $distanceService->selectableLocations();
+
+        // Tampilkan pekerja hanya setelah Langkah 1 (Tanggal) & Langkah 2 (Lokasi) dipilih
+        $isReadyToShowWorkers = $bookingSearch['is_date_selected']
+            && ($requesterLocation !== null || $selectedArea !== '' || $selectedSubregion !== '' || $request->filled('q'));
+
+        $sort = $request->query('sort', 'nearest');
+        if (!in_array($sort, ['nearest', 'latest'], true)) {
+            $sort = 'nearest';
+        }
+
+        $hiddenUnavailableCount = 0;
+
+        if ($isReadyToShowWorkers) {
+            $query = Worker::with([
+                    'prices' => function ($q) {
+                        $q->where('harga', '>', 0);
+                    },
+                    'ratings.user'
+                ])
+                ->where('status_worker', 'AKTIF')
+                ->whereHas('prices', function ($q) use ($bookingSearch) {
                     $q->where('harga', '>', 0);
-                },
-                'ratings.user'
-            ])
-            ->where('status_worker', 'AKTIF')
-            ->whereHas('prices', function ($q) {
-                $q->where('harga', '>', 0);
-            });
+                    if (!empty($bookingSearch['tipe_pekerjaan'])) {
+                        $needle = stripos($bookingSearch['tipe_pekerjaan'], 'mingguan') !== false ? 'mingguan' : 'harian';
+                        $q->whereRaw('LOWER(tipe_pekerjaan) LIKE ?', ["%{$needle}%"]);
+                    }
+                });
 
-        if ($selectedArea !== '' || $selectedSubregion !== '' || $selectedKecamatan !== '' || $wilayahParam !== '') {
-            $this->applyJabodetabekQuery($query, $selectedArea, $selectedSubregion, $selectedKecamatan, $wilayahParam);
-        } elseif ($request->filled('provinsi')) {
-            $query->where('provinsi', $request->provinsi);
+            if (Schema::hasColumn('workers', 'suspended_until')) {
+                $query->where(function ($q) {
+                    $q->whereNull('suspended_until')
+                        ->orWhere('suspended_until', '<=', Carbon::now());
+                });
+            }
+
+            if ($selectedArea !== '' || $selectedSubregion !== '' || $selectedKecamatan !== '' || $wilayahParam !== '') {
+                $this->applyJabodetabekQuery($query, $selectedArea, $selectedSubregion, $selectedKecamatan, $wilayahParam);
+            } elseif ($request->filled('provinsi')) {
+                $query->where('provinsi', $request->provinsi);
+            }
+
+            if ($request->filled('q')) {
+                $keyword = trim($request->q);
+                $hasKecCol = self::hasKecamatanColumn();
+                $query->where(function ($sub) use ($keyword, $hasKecCol) {
+                    $sub->where('fullname', 'like', "%{$keyword}%")
+                        ->orWhere('kabupaten', 'like', "%{$keyword}%")
+                        ->orWhere('provinsi', 'like', "%{$keyword}%")
+                        ->orWhere('alamat_lengkap', 'like', "%{$keyword}%");
+                    if ($hasKecCol) {
+                        $sub->orWhere('kecamatan', 'like', "%{$keyword}%");
+                    }
+                });
+            }
+
+            // Filter keluar seluruh Mitra ART yang TIDAK AVAILABLE pada rentang tanggal dipilih
+            $unavailableIds = $availabilityService->getUnavailableWorkerIds(
+                $bookingSearch['tanggal_mulai'],
+                $bookingSearch['tanggal_selesai']
+            );
+
+            if (!empty($unavailableIds)) {
+                $hiddenUnavailableCount = (clone $query)->whereIn('id', $unavailableIds)->count();
+                $query->whereNotIn('id', $unavailableIds);
+            }
+
+            $workers = $query->latest()->get();
+            $workers = $distanceService->attachToWorkers($workers, $requesterLocation, $sort === 'nearest');
+        } else {
+            $workers = collect();
         }
-
-        if ($request->filled('q')) {
-            $keyword = trim($request->q);
-            $hasKecCol = self::hasKecamatanColumn();
-            $query->where(function ($sub) use ($keyword, $hasKecCol) {
-                $sub->where('fullname', 'like', "%{$keyword}%")
-                    ->orWhere('kabupaten', 'like', "%{$keyword}%")
-                    ->orWhere('provinsi', 'like', "%{$keyword}%")
-                    ->orWhere('alamat_lengkap', 'like', "%{$keyword}%");
-                if ($hasKecCol) {
-                    $sub->orWhere('kecamatan', 'like', "%{$keyword}%");
-                }
-            });
-        }
-
-        $workers = $query->latest()->get();
 
         // Hitung jumlah mitra aktif per area, per kota/kabupaten, dan per kecamatan aktif
         $selectCols = self::hasKecamatanColumn()
-            ? ['provinsi', 'kabupaten', 'kecamatan', 'alamat_lengkap']
-            : ['provinsi', 'kabupaten', 'alamat_lengkap'];
+            ? ['id', 'provinsi', 'kabupaten', 'kecamatan', 'alamat_lengkap']
+            : ['id', 'provinsi', 'kabupaten', 'alamat_lengkap'];
 
-        $allActiveWorkers = Worker::where('status_worker', 'AKTIF')
+        $allActiveQuery = Worker::where('status_worker', 'AKTIF')
             ->whereHas('prices', function ($q) {
                 $q->where('harga', '>', 0);
-            })
-            ->select($selectCols)
-            ->get();
+            });
+
+        if ($bookingSearch['is_date_selected']) {
+            $unavailAll = $availabilityService->getUnavailableWorkerIds(
+                $bookingSearch['tanggal_mulai'],
+                $bookingSearch['tanggal_selesai']
+            );
+            if (!empty($unavailAll)) {
+                $allActiveQuery->whereNotIn('id', $unavailAll);
+            }
+        }
+
+        $allActiveWorkers = $allActiveQuery->select($selectCols)->get();
 
         $areaCounts = [];
         $subregionCounts = [];
@@ -537,18 +610,25 @@ class WorkerController extends Controller
             'selectedWilayah',
             'areaCounts',
             'subregionCounts',
-            'kecamatanCounts'
+            'kecamatanCounts',
+            'requesterLocation',
+            'sort',
+            'selectableLocations',
+            'bookingSearch',
+            'isReadyToShowWorkers',
+            'hiddenUnavailableCount'
         ));
     }
 
     /**
      * Tampilkan Pekerja Berdasarkan Area/Sub-Wilayah Jabodetabek atau Provinsi (`/product/provinsi/{slug}`)
      */
-    public function showByProvinsi($slug)
+    public function showByProvinsi(Request $request, LocationDistanceService $distanceService, WorkerAvailabilityService $availabilityService, $slug)
     {
         $jabodetabekAreas = self::jabodetabekAreas();
+        $bookingSearch = $availabilityService->resolveBookingSearch($request);
 
-        $allWorkers = Worker::with([
+        $allWorkersQuery = Worker::with([
                 'prices' => function ($q) {
                     $q->where('harga', '>', 0);
                 },
@@ -557,9 +637,26 @@ class WorkerController extends Controller
             ->where('status_worker', 'AKTIF')
             ->whereHas('prices', function ($q) {
                 $q->where('harga', '>', 0);
-            })
-            ->latest()
-            ->get();
+            });
+
+        if (Schema::hasColumn('workers', 'suspended_until')) {
+            $allWorkersQuery->where(function ($q) {
+                $q->whereNull('suspended_until')
+                    ->orWhere('suspended_until', '<=', Carbon::now());
+            });
+        }
+
+        if ($bookingSearch['is_date_selected']) {
+            $unavailIds = $availabilityService->getUnavailableWorkerIds(
+                $bookingSearch['tanggal_mulai'],
+                $bookingSearch['tanggal_selesai']
+            );
+            if (!empty($unavailIds)) {
+                $allWorkersQuery->whereNotIn('id', $unavailIds);
+            }
+        }
+
+        $allWorkers = $allWorkersQuery->latest()->get();
 
         $slugLower = strtolower($slug);
         $matchedAreaKey = null;
@@ -600,13 +697,32 @@ class WorkerController extends Controller
                 : ucwords(str_replace('-', ' ', $slug));
         }
 
-        return view('product.provinsi', compact('workers', 'provinsiName', 'slug', 'jabodetabekAreas', 'matchedAreaKey', 'matchedSubKey'));
+        $requesterLocation = $distanceService->resolveRequesterLocation($request);
+        $sort = $request->query('sort', $requesterLocation ? 'nearest' : 'latest');
+        if (!in_array($sort, ['nearest', 'latest'], true)) {
+            $sort = $requesterLocation ? 'nearest' : 'latest';
+        }
+        $workers = $distanceService->attachToWorkers($workers, $requesterLocation, $sort === 'nearest');
+        $selectableLocations = $distanceService->selectableLocations();
+
+        return view('product.provinsi', compact(
+            'workers',
+            'provinsiName',
+            'slug',
+            'jabodetabekAreas',
+            'matchedAreaKey',
+            'matchedSubKey',
+            'requesterLocation',
+            'sort',
+            'selectableLocations',
+            'bookingSearch'
+        ));
     }
 
     /**
      * Tampilkan Detail Spesifik Pekerja
      */
-    public function show($id)
+    public function show(Request $request, LocationDistanceService $distanceService, WorkerAvailabilityService $availabilityService, $id)
     {
         $worker = Worker::findOrFail($id);
 
@@ -620,7 +736,39 @@ class WorkerController extends Controller
         $buyer = Auth::guard('web')->user() ?? Auth::user();
         $adminContact = \App\Models\Admin::where('status', 'AKTIF')->first() ?? \App\Models\Admin::first();
 
-        return view('product.detail', compact('worker', 'prices', 'firstPriceRow', 'defaultPrice', 'reviews', 'avgRating', 'buyer', 'adminContact'));
+        $requesterLocation = $distanceService->resolveRequesterLocation($request);
+        $distanceInfo = $distanceService->calculateForWorker($worker, $requesterLocation);
+        $selectableLocations = $distanceService->selectableLocations();
+
+        // Pre-fill tanggal & durasi dari pencarian + cek ketersediaan real-time
+        $bookingSearch = $availabilityService->resolveBookingSearch($request);
+        $availabilityStatus = null;
+        if ($bookingSearch['is_date_selected']) {
+            $availabilityStatus = $availabilityService->isWorkerAvailable(
+                (int) $worker->id,
+                $bookingSearch['tanggal_mulai'],
+                $bookingSearch['tanggal_selesai'],
+                $bookingSearch['tipe_pekerjaan']
+            );
+        }
+        $bookedDates = $availabilityService->getBookedDatesForWorker((int) $worker->id);
+
+        return view('product.detail', compact(
+            'worker',
+            'prices',
+            'firstPriceRow',
+            'defaultPrice',
+            'reviews',
+            'avgRating',
+            'buyer',
+            'adminContact',
+            'requesterLocation',
+            'distanceInfo',
+            'selectableLocations',
+            'bookingSearch',
+            'availabilityStatus',
+            'bookedDates'
+        ));
     }
 
     /**

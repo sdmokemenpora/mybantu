@@ -49,14 +49,22 @@
                     </p>
                 </div>
 
-                @if(($worker->status_data ?? '') === 'sudah terverifikasi')
-                    <span class="inline-flex items-center gap-2 text-sm font-semibold bg-white text-sage-800 px-4 py-2 rounded-full shadow-soft self-start sm:self-auto">
-                        <svg class="w-4 h-4 text-sage-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span>KTP &amp; SKCK Terverifikasi</span>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    @php
+                        $sopBadge = \App\Services\WorkerSopLevelService::badgeMeta($worker->sop_level ?? 'Baru');
+                    @endphp
+                    <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold border px-3.5 py-2 rounded-full shadow-soft {{ $sopBadge['classes'] }}">
+                        <span>{{ $sopBadge['label'] }}</span>
                     </span>
-                @endif
+                    @if(($worker->status_data ?? '') === 'sudah terverifikasi')
+                        <span class="inline-flex items-center gap-2 text-sm font-semibold bg-white text-sage-800 px-4 py-2 rounded-full shadow-soft">
+                            <svg class="w-4 h-4 text-sage-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>KTP &amp; SKCK Terverifikasi</span>
+                        </span>
+                    @endif
+                </div>
             </div>
         </div>
     </section>
@@ -143,6 +151,139 @@
                             </span>
                         </div>
                     </div>
+                </div>
+
+                <!-- Kartu Estimasi Jarak & Waktu Tempuh -->
+                @php
+                    $detailDist = $distanceInfo ?? null;
+                    $detailLoc = $requesterLocation ?? null;
+                    $detailTierBadge = match ($detailDist['tier'] ?? '') {
+                        'very_near', 'near' => 'bg-sage-100 text-sage-800 border-sage-200',
+                        'medium' => 'bg-ocean-100 text-ocean-800 border-ocean-200',
+                        default => 'bg-amber-100 text-amber-900 border-amber-200',
+                    };
+                    $detailLocSource = match ($detailLoc['source'] ?? '') {
+                        'gps' => 'Koordinat GPS Anda',
+                        'manual' => 'Area Pilihan Anda',
+                        'profile' => 'Domisili Profil Majikan',
+                        default => '',
+                    };
+                @endphp
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-sage-200/80 shadow-soft space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-sage-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="font-display text-xl sm:text-2xl font-bold text-ocean-900">Estimasi Jarak &amp; Waktu Tempuh</h2>
+                                <p class="text-xs sm:text-sm text-ink-muted">
+                                    Perkiraan jarak tempuh mitra menuju lokasi kerja Anda
+                                </p>
+                            </div>
+                        </div>
+
+                        @if($detailDist)
+                            <span class="inline-flex items-center text-xs font-semibold border px-3.5 py-1.5 rounded-full self-start sm:self-auto {{ $detailTierBadge }}">
+                                {{ $detailDist['tier_label'] }}
+                            </span>
+                        @endif
+                    </div>
+
+                    @if($detailDist && $detailLoc)
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div class="bg-sage-50/70 border border-sage-200 rounded-2xl p-4">
+                                <span class="text-xs font-medium text-sage-800 block">Perkiraan Jarak</span>
+                                <span class="font-display text-2xl font-bold text-ocean-900 mt-1 block tabular-nums">{{ $detailDist['distance_label'] }}</span>
+                                <span class="text-[11px] text-ink-subtle mt-0.5 block">Estimasi rute jalan raya</span>
+                            </div>
+                            <div class="bg-ocean-50/70 border border-ocean-200 rounded-2xl p-4">
+                                <span class="text-xs font-medium text-ocean-800 block">Estimasi Tiba</span>
+                                <span class="font-display text-2xl font-bold text-ocean-900 mt-1 block tabular-nums">{{ $detailDist['eta_label'] }}</span>
+                                <span class="text-[11px] text-ink-subtle mt-0.5 block">Perjalanan motor perkotaan</span>
+                            </div>
+                            <div class="bg-ocean-50/40 border border-ocean-100 rounded-2xl p-4">
+                                <span class="text-xs font-medium text-ink-subtle block">Lokasi Pemesan</span>
+                                <span class="text-sm font-bold text-ocean-900 mt-1.5 block truncate">{{ $detailLoc['label'] }}</span>
+                                <span class="text-[11px] text-sage-700 font-medium mt-0.5 block">{{ $detailLocSource }}</span>
+                            </div>
+                        </div>
+
+                        <div class="text-xs sm:text-sm text-ink-muted bg-ocean-50/50 border border-ocean-100 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                            <span>
+                                Rute perkiraan: <strong class="text-ocean-900">{{ !empty($worker->kecamatan) ? 'Kec. ' . $worker->kecamatan . ', ' : '' }}{{ $worker->kabupaten }}</strong>
+                                &rarr; <strong class="text-ocean-900">{{ $detailLoc['label'] }}</strong>
+                            </span>
+                            @if(in_array($detailLoc['source'], ['gps', 'manual'], true))
+                                <a href="{{ route('product.detail', ['id' => $worker->id, 'reset_location' => 1]) }}"
+                                   class="text-xs font-semibold text-ocean-600 hover:text-ocean-800 underline underline-offset-2">
+                                    Reset Lokasi
+                                </a>
+                            @endif
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <a href="{{ $detailDist['google_maps_url'] }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center gap-2 bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span>Lihat Rute di Google Maps</span>
+                            </a>
+
+                            <button type="button"
+                                    onclick="detectDetailGps()"
+                                    class="inline-flex items-center gap-1.5 bg-ocean-50 hover:bg-ocean-100 text-ocean-900 border border-ocean-200 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+                                <svg class="w-4 h-4 text-ocean-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06z" />
+                                </svg>
+                                <span id="btnDetailGpsText">Perbarui via GPS</span>
+                            </button>
+
+                            <select onchange="onDetailOriginChange(this.value)"
+                                    aria-label="Ubah area pemesan"
+                                    class="bg-white border border-ocean-200 hover:border-ocean-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20">
+                                <option value="">Ubah Area Anda...</option>
+                                @foreach(($selectableLocations ?? []) as $locOpt)
+                                    <option value="{{ $locOpt }}" {{ strcasecmp($detailLoc['label'], $locOpt) === 0 ? 'selected' : '' }}>
+                                        {{ $locOpt }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @else
+                        <div class="bg-sage-50/60 border border-dashed border-sage-300 rounded-2xl p-5 space-y-4">
+                            <p class="text-sm text-ink-muted leading-relaxed">
+                                Tentukan lokasi Anda sekarang untuk mengetahui jarak (km) dan perkiraan waktu tempuh <strong>{{ $worker->fullname }}</strong> menuju lokasi kerja Anda.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button type="button"
+                                        onclick="detectDetailGps()"
+                                        class="inline-flex items-center gap-2 bg-ocean-600 hover:bg-ocean-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06z" />
+                                    </svg>
+                                    <span id="btnDetailGpsText">Deteksi Lokasi GPS Saya</span>
+                                </button>
+
+                                <select onchange="onDetailOriginChange(this.value)"
+                                        aria-label="Pilih area pemesan"
+                                        class="bg-white border border-sage-300 hover:border-ocean-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20">
+                                    <option value="">Atau Pilih Area Anda...</option>
+                                    @foreach(($selectableLocations ?? []) as $locOpt)
+                                        <option value="{{ $locOpt }}">{{ $locOpt }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    @endif
+
+                    <p id="detailGpsStatus" class="text-xs text-ink-muted hidden" aria-live="polite"></p>
                 </div>
 
                 <!-- Deskripsi Mitra -->
@@ -232,6 +373,20 @@
                         </span>
                     </div>
 
+                    @if(!empty($distanceInfo) && !empty($requesterLocation))
+                        <div class="bg-sage-50/80 border border-sage-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                            <div class="inline-flex items-center gap-2 text-sage-900 font-semibold tabular-nums min-w-0">
+                                <svg class="w-4 h-4 text-sage-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span class="truncate">{{ $distanceInfo['distance_label'] }} · Estimasi tiba {{ $distanceInfo['eta_label'] }}</span>
+                            </div>
+                            <span class="text-[11px] font-semibold text-sage-800 bg-white border border-sage-200 px-2.5 py-0.5 rounded-full flex-shrink-0">
+                                {{ $distanceInfo['tier_label'] }}
+                            </span>
+                        </div>
+                    @endif
+
                     @if($isWorkerInactive)
                         <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 space-y-4 text-center">
                             <h3 class="font-display text-lg font-bold text-ocean-900">Pemesanan Belum Tersedia</h3>
@@ -248,6 +403,29 @@
                             </div>
                         </div>
                     @else
+                        @php
+                            $prefillTipe = old('tipe_pekerjaan', ($bookingSearch['is_date_selected'] ?? false) ? ($bookingSearch['tipe_pekerjaan'] ?? '') : '');
+                            $prefillQty = old('jumlah_qty', ($bookingSearch['is_date_selected'] ?? false) ? ($bookingSearch['jumlah_qty'] ?? 1) : 1);
+                            $prefillDate = old('tanggal_mulai', ($bookingSearch['is_date_selected'] ?? false) ? ($bookingSearch['tanggal_mulai'] ?? date('Y-m-d')) : date('Y-m-d'));
+                        @endphp
+
+                        @if(!empty($bookingSearch['is_date_selected']) && !empty($availabilityStatus))
+                            @if($availabilityStatus['available'])
+                                <div class="bg-sage-50 border border-sage-200 rounded-2xl px-4 py-3 text-xs sm:text-sm text-sage-900 font-semibold">
+                                    Tersedia untuk jadwal pilihan Anda: {{ $bookingSearch['range_label'] }}
+                                </div>
+                            @else
+                                <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm">
+                                    <p class="font-bold text-rose-800">Tidak Tersedia pada {{ $bookingSearch['range_label'] }}</p>
+                                    <p class="text-rose-700 leading-relaxed">{{ $availabilityStatus['reason'] }}</p>
+                                    <a href="{{ route('product', ['tanggal_mulai' => $bookingSearch['tanggal_mulai'], 'tipe_pekerjaan' => $bookingSearch['tipe_pekerjaan'], 'jumlah_qty' => $bookingSearch['jumlah_qty'], 'sort' => 'nearest']) }}"
+                                       class="inline-flex items-center justify-center bg-ocean-600 hover:bg-ocean-700 text-white font-semibold text-xs px-4 py-2 rounded-xl">
+                                        Lihat Mitra Lain yang Tersedia
+                                    </a>
+                                </div>
+                            @endif
+                        @endif
+
                         <form id="orderForm" action="{{ route('order.store', $worker->id) }}" method="POST" class="space-y-4" onkeydown="if(event.key === 'Enter' && event.target.tagName !== 'TEXTAREA') { event.preventDefault(); return false; }">
                             @csrf
                             <input type="hidden" name="harga_satuan" id="harga_satuan" value="{{ $defaultPrice }}">
@@ -263,15 +441,20 @@
                                             class="w-full appearance-none bg-ocean-50/60 border border-ocean-200 hover:border-ocean-400 focus:bg-white focus:border-ocean-600 rounded-2xl pl-4 pr-10 py-3 text-[15px] font-medium text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 transition-colors">
                                         @if(isset($prices) && $prices->count() > 0)
                                             @foreach($prices as $price)
+                                                @php
+                                                    $isSelectedPrice = $prefillTipe !== ''
+                                                        ? (stripos($price->tipe_pekerjaan, $prefillTipe) !== false)
+                                                        : ($firstPriceRow && $firstPriceRow->id == $price->id);
+                                                @endphp
                                                 <option value="{{ $price->tipe_pekerjaan }}"
                                                         data-harga="{{ $price->harga }}"
-                                                        {{ ($firstPriceRow && $firstPriceRow->id == $price->id) ? 'selected' : '' }}>
+                                                        {{ $isSelectedPrice ? 'selected' : '' }}>
                                                     {{ $price->tipe_pekerjaan }} — Rp {{ number_format($price->harga, 0, ',', '.') }}
                                                 </option>
                                             @endforeach
                                         @else
-                                            <option value="Harian" data-harga="120000">Harian — Rp 120.000</option>
-                                            <option value="Mingguan" data-harga="750000">Mingguan — Rp 750.000</option>
+                                            <option value="Harian" data-harga="120000" {{ strcasecmp($prefillTipe, 'Harian') === 0 ? 'selected' : '' }}>Harian — Rp 120.000</option>
+                                            <option value="Mingguan" data-harga="750000" {{ strcasecmp($prefillTipe, 'Mingguan') === 0 ? 'selected' : '' }}>Mingguan — Rp 750.000</option>
                                         @endif
                                     </select>
                                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-ocean-600">
@@ -287,7 +470,7 @@
                                         <input type="number"
                                                name="jumlah_qty"
                                                id="lama_pekerjaan"
-                                               value="1"
+                                               value="{{ $prefillQty }}"
                                                min="1"
                                                oninput="updateKalkulasiTanggal()"
                                                class="w-full bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-2xl pl-4 pr-16 py-3 text-[15px] font-medium text-ocean-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-ocean-500/20 transition-colors"
@@ -303,11 +486,22 @@
                                            id="mulai_bekerja_iso"
                                            onchange="updateKalkulasiTanggal()"
                                            min="{{ date('Y-m-d') }}"
-                                           value="{{ date('Y-m-d') }}"
+                                           value="{{ $prefillDate }}"
                                            class="w-full bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-2xl px-3.5 py-3 text-[15px] font-medium text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 transition-colors"
                                            required>
                                 </div>
                             </div>
+
+                            @if(!empty($bookedDates))
+                                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl px-3.5 py-2.5 text-xs text-amber-900 space-y-1">
+                                    <span class="font-semibold block">Tanggal sudah terisi (tidak tersedia):</span>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        @foreach(array_slice($bookedDates, 0, 10) as $bd)
+                                            <span class="bg-white border border-amber-200 px-2 py-0.5 rounded-lg tabular-nums font-medium">{{ \Carbon\Carbon::parse($bd)->format('d M Y') }}</span>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
 
                             <div>
                                 <label for="selesai_bekerja_display" class="block text-sm font-medium text-ink-subtle mb-1.5">Perkiraan Selesai Bekerja</label>
@@ -365,6 +559,26 @@
                                     <label for="alamat_pemesan" class="block text-xs font-medium text-ink-muted mb-1">Alamat Lengkap Penugasan</label>
                                     <textarea name="alamat_pemesan" id="alamat_pemesan" rows="2" placeholder="Nama jalan, nomor rumah, RT/RW, patokan" class="w-full bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-xl px-3.5 py-2.5 text-sm text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 transition-colors" required>{{ old('alamat_pemesan', $buyer?->alamat_lengkap ?? '') }}</textarea>
                                 </div>
+                            </div>
+
+                            <!-- Preferensi SOP, Permintaan Khusus & Privasi -->
+                            <div class="pt-4 border-t border-ocean-100 space-y-3">
+                                <span class="text-sm font-semibold text-ocean-900 block">SOP Kerja, Permintaan Khusus &amp; Privasi</span>
+                                <div>
+                                    <label for="special_requests" class="block text-xs font-medium text-ink-muted mb-1">Permintaan Khusus untuk ART (Opsional)</label>
+                                    <textarea name="special_requests" id="special_requests" rows="2"
+                                              placeholder="Contoh: Tolong jangan sentuh ruang kerja; kucing jangan dikeluarkan"
+                                              class="w-full bg-ocean-50/60 border border-ocean-200 focus:bg-white focus:border-ocean-600 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20">{{ old('special_requests') }}</textarea>
+                                </div>
+                                <input type="hidden" name="allow_area_photo" value="0">
+                                <label class="flex items-start gap-2.5 text-xs text-ink-muted cursor-pointer">
+                                    <input type="checkbox" name="allow_area_photo" value="1" checked class="mt-0.5 rounded text-sage-600 border-ocean-300">
+                                    <span>Izinkan ART mengambil <strong>foto/video Before &amp; After per area</strong> sebagai bukti laporan kerja (tersimpan privat &amp; dihapus otomatis setelah 30 hari).</span>
+                                </label>
+                                <label class="flex items-start gap-2.5 text-xs text-ink-muted cursor-pointer">
+                                    <input type="checkbox" name="allow_valuables_photo" value="1" class="mt-0.5 rounded text-sage-600 border-ocean-300">
+                                    <span>Izinkan foto awal <strong>kondisi barang berharga/rentan</strong> untuk mencegah sengketa kerusakan (opsional).</span>
+                                </label>
                             </div>
 
                             <!-- Ringkasan Total -->
@@ -486,6 +700,56 @@
         if (provEl) provEl.value = defaultProfile.provinsi;
         if (kabEl) kabEl.value = defaultProfile.kabupaten;
         if (alamatEl) alamatEl.value = defaultProfile.alamat;
+    }
+
+    function onDetailOriginChange(originValue) {
+        if (!originValue) return;
+        const url = new URL(window.location.href);
+        url.searchParams.delete('reset_location');
+        url.searchParams.delete('lat');
+        url.searchParams.delete('lng');
+        url.searchParams.delete('loc_label');
+        url.searchParams.set('origin', originValue);
+        window.location.href = url.toString();
+    }
+
+    function detectDetailGps() {
+        const statusEl = document.getElementById('detailGpsStatus');
+        const btnText = document.getElementById('btnDetailGpsText');
+
+        if (!navigator.geolocation) {
+            if (statusEl) {
+                statusEl.textContent = 'Browser tidak mendukung GPS. Silakan pilih area Anda pada dropdown.';
+                statusEl.className = 'text-xs font-medium text-amber-800';
+            }
+            return;
+        }
+
+        if (btnText) btnText.textContent = 'Mendeteksi...';
+        if (statusEl) {
+            statusEl.textContent = 'Meminta izin lokasi dari perangkat Anda...';
+            statusEl.className = 'text-xs font-medium text-ocean-700';
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('reset_location');
+                url.searchParams.delete('origin');
+                url.searchParams.set('lat', position.coords.latitude.toFixed(6));
+                url.searchParams.set('lng', position.coords.longitude.toFixed(6));
+                url.searchParams.set('loc_label', 'Lokasi GPS Anda');
+                window.location.href = url.toString();
+            },
+            function () {
+                if (btnText) btnText.textContent = 'Deteksi Lokasi GPS Saya';
+                if (statusEl) {
+                    statusEl.textContent = 'Izin GPS ditolak atau tidak tersedia. Pilih area Anda dari dropdown di atas.';
+                    statusEl.className = 'text-xs font-medium text-amber-800';
+                }
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        );
     }
 
     document.addEventListener('DOMContentLoaded', function() {

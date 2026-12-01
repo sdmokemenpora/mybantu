@@ -160,6 +160,18 @@
                         <span class="text-[10px] font-extrabold uppercase bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md">Top</span>
                     </a>
 
+                    <!-- Audit Kualitas SOP & Sanksi -->
+                    <a href="{{ route('admin.sop-audits.index') }}"
+                       class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('admin.sop-audits.*') ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-600/30' : 'hover:bg-slate-800/70 hover:text-white text-slate-300' }}">
+                        <div class="flex items-center space-x-3">
+                            <svg class="w-5 h-5 flex-shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>Audit Kualitas SOP</span>
+                        </div>
+                        <span class="text-[10px] font-extrabold uppercase bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-md">SOP</span>
+                    </a>
+
                     <div class="px-3 pt-5 pb-2 text-[10px] font-black tracking-wider text-slate-400 uppercase">
                         Sistem & Administrator
                     </div>

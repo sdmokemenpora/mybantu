@@ -23,13 +23,19 @@
             </p>
         </div>
 
-        <a href="{{ route('product') }}"
-           class="inline-flex items-center justify-center gap-2 text-[15px] font-bold text-ocean-800 bg-white hover:bg-ocean-50 px-6 py-3.5 rounded-2xl shadow-soft transition-colors flex-shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Pesan Asisten Baru</span>
-        </a>
+        <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+            <a href="{{ route('transaksi.sop.history') }}"
+               class="inline-flex items-center justify-center gap-2 text-sm font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/30 px-5 py-3.5 rounded-2xl transition-colors">
+                <span>Riwayat Laporan SOP</span>
+            </a>
+            <a href="{{ route('product') }}"
+               class="inline-flex items-center justify-center gap-2 text-[15px] font-bold text-ocean-800 bg-white hover:bg-ocean-50 px-6 py-3.5 rounded-2xl shadow-soft transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Pesan Asisten Baru</span>
+            </a>
+        </div>
     </div>
 
     <!-- SALDO REFUND BANNER (JIKA ADA SALDO) -->
@@ -226,6 +232,14 @@
                                     <span class="inline-flex text-xs font-semibold text-sage-800 bg-sage-50 border border-sage-200 px-3 py-1 rounded-xl">
                                         Selesai
                                     </span>
+                                @elseif($trx->status_bekerja === 'Menunggu Konfirmasi' || $trx->status_selesai === 'Menunggu Konfirmasi')
+                                    <span class="inline-flex text-xs font-semibold text-amber-900 bg-amber-100 border border-amber-200 px-3 py-1 rounded-xl">
+                                        Review Laporan SOP
+                                    </span>
+                                @elseif($trx->status_bekerja === 'Revisi SOP')
+                                    <span class="inline-flex text-xs font-semibold text-rose-800 bg-rose-100 border border-rose-200 px-3 py-1 rounded-xl">
+                                        Perbaikan (Re-work)
+                                    </span>
                                 @elseif($trx->status_bekerja === 'Proses')
                                     <span class="inline-flex text-xs font-semibold text-ocean-800 bg-ocean-50 border border-ocean-200 px-3 py-1 rounded-xl">
                                         Sedang Bekerja
@@ -290,7 +304,14 @@
                                             <span>Lunas (Rekber)</span>
                                         </span>
 
-                                        @if($trx->status_bekerja === 'Proses' && $trx->status_selesai !== 'Selesai')
+                                        @if(strtolower($trx->konfirmasi ?? '') === 'yes')
+                                            <a href="{{ route('transaksi.sop.report', $trx->id_transaksi) }}"
+                                               class="bg-ocean-600 hover:bg-ocean-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl transition-colors shadow-xs">
+                                                {{ ($trx->status_bekerja === 'Menunggu Konfirmasi' || $trx->status_selesai === 'Menunggu Konfirmasi') ? 'Review Laporan & Konfirmasi' : 'Lihat Laporan SOP' }}
+                                            </a>
+                                        @endif
+
+                                        @if(in_array($trx->status_bekerja, ['Proses', 'Menunggu Konfirmasi'], true) && $trx->status_selesai !== 'Selesai')
                                             <form action="{{ route('transaksi.selesaikan', $trx->id_transaksi) }}"
                                                   method="POST"
                                                   onsubmit="return confirm('Konfirmasi bahwa Mitra ART telah menyelesaikan pekerjaan dengan baik?')"

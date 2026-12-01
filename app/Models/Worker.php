@@ -31,6 +31,11 @@ class Worker extends Authenticatable
         'description',
         'status_data',  
         'status_worker',
+        'sop_level',
+        'sop_compliance_score',
+        'sop_onboarding_passed',
+        'code_of_ethics_signed_at',
+        'suspended_until',
     ];
 
     protected $hidden = [
@@ -42,7 +47,30 @@ class Worker extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'sop_onboarding_passed' => 'boolean',
+            'code_of_ethics_signed_at' => 'datetime',
+            'suspended_until' => 'datetime',
         ];
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_until !== null && $this->suspended_until->isFuture();
+    }
+
+    public function sopSessions()
+    {
+        return $this->hasMany(SopSession::class, 'worker_id');
+    }
+
+    public function sopOnboardings()
+    {
+        return $this->hasMany(WorkerSopOnboarding::class, 'worker_id')->latest();
+    }
+
+    public function sanctions()
+    {
+        return $this->hasMany(WorkerSanction::class, 'worker_id')->latest();
     }
 
     /**

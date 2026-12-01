@@ -5,12 +5,22 @@
     $avgRating = $worker->ratings && $worker->ratings->count() > 0 ? round($worker->ratings->avg('rating'), 1) : 0;
     $reviewCount = $worker->ratings ? $worker->ratings->count() : 0;
     $isVerified = ($worker->status_data ?? '') === 'sudah terverifikasi';
+    $distanceInfo = $worker->distance_info ?? null;
+    $isClosest = $isClosest ?? false;
+    $distanceTierStyle = match ($distanceInfo['tier'] ?? '') {
+        'very_near', 'near' => 'bg-sage-50 border-sage-200 text-sage-800',
+        'medium' => 'bg-ocean-50 border-ocean-200 text-ocean-800',
+        default => 'bg-amber-50/80 border-amber-200 text-amber-900',
+    };
+    $bookingQuery = array_filter($bookingQuery ?? [], fn ($v) => $v !== null && $v !== '');
+    $detailUrl = route('product.detail', $worker->id) . (!empty($bookingQuery) ? ('?' . http_build_query($bookingQuery)) : '');
+    $bookingRangeLabel = $bookingRangeLabel ?? null;
 @endphp
 
 <article class="group bg-white rounded-3xl border-2 border-ocean-100 hover:border-ocean-400 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-card">
     <div>
         <!-- Foto Profil Mitra -->
-        <a href="{{ route('product.detail', $worker->id) }}" class="block aspect-[4/3] bg-ocean-50 relative overflow-hidden">
+        <a href="{{ $detailUrl }}" class="block aspect-[4/3] bg-ocean-50 relative overflow-hidden">
             @if(!empty($worker->foto_path))
                 <img src="{{ asset('storage/' . $worker->foto_path) }}"
                      alt="{{ $worker->fullname }}"
@@ -24,8 +34,8 @@
                 </div>
             @endif
 
-            <!-- Status Verifikasi -->
-            <div class="absolute top-3 left-3">
+            <!-- Status Verifikasi & Level SOP -->
+            <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
                 @if($isVerified)
                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/95 backdrop-blur-xs text-sage-800 border border-sage-200 px-3 py-1 rounded-full shadow-xs">
                         <svg class="w-3.5 h-3.5 text-sage-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -38,7 +48,24 @@
                         Proses Verifikasi
                     </span>
                 @endif
+
+                @if(in_array($worker->sop_level ?? '', ['Terpercaya', 'Pro'], true))
+                    @php
+                        $cardSopBadge = \App\Services\WorkerSopLevelService::badgeMeta($worker->sop_level);
+                    @endphp
+                    <span class="inline-flex items-center text-[11px] font-bold border px-2.5 py-1 rounded-full shadow-xs {{ $cardSopBadge['classes'] }}">
+                        {{ $cardSopBadge['label'] }}
+                    </span>
+                @endif
             </div>
+
+            @if($isClosest && $distanceInfo)
+                <div class="absolute top-3 right-3">
+                    <span class="inline-flex items-center text-xs font-semibold bg-sage-600 text-white px-3 py-1 rounded-full shadow-xs">
+                        Tercepat
+                    </span>
+                </div>
+            @endif
         </a>
 
         <!-- Detail Informasi -->
@@ -46,7 +73,7 @@
             <div class="space-y-1.5">
                 <div class="flex items-start justify-between gap-2">
                     <h3 class="font-display text-xl font-bold text-ocean-900 leading-snug group-hover:text-ocean-600 transition-colors truncate">
-                        <a href="{{ route('product.detail', $worker->id) }}">{{ $worker->fullname }}</a>
+                        <a href="{{ $detailUrl }}">{{ $worker->fullname }}</a>
                     </h3>
                     <div class="inline-flex items-center gap-1 text-sm font-semibold text-ocean-900 bg-ocean-50 border border-ocean-200 px-2.5 py-0.5 rounded-full flex-shrink-0 tabular-nums">
                         <svg class="w-3.5 h-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
@@ -68,6 +95,24 @@
                         <span class="text-xs text-ink-subtle flex-shrink-0">({{ $reviewCount }})</span>
                     @endif
                 </div>
+
+                @if($bookingRangeLabel)
+                    <p class="text-xs font-semibold text-sage-700 pt-0.5">
+                        Tersedia · {{ $bookingRangeLabel }}
+                    </p>
+                @endif
+
+                @if($distanceInfo)
+                    <div class="mt-2 px-3 py-2 rounded-2xl border {{ $distanceTierStyle }} flex items-center justify-between gap-2 text-xs">
+                        <div class="inline-flex items-center gap-1.5 font-semibold tabular-nums min-w-0">
+                            <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                            </svg>
+                            <span class="truncate">{{ $distanceInfo['distance_label'] }} · {{ $distanceInfo['eta_label'] }}</span>
+                        </div>
+                        <span class="text-[11px] font-semibold opacity-90 flex-shrink-0">{{ $distanceInfo['tier_label'] }}</span>
+                    </div>
+                @endif
             </div>
 
             <!-- Opsi Tipe Layanan -->
@@ -95,7 +140,7 @@
             </div>
         @endif
 
-        <a href="{{ route('product.detail', $worker->id) }}"
+        <a href="{{ $detailUrl }}"
            class="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-white bg-ocean-600 hover:bg-ocean-700 px-4 py-2.5 rounded-full transition-colors shadow-xs">
             <span>Lihat Profil</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

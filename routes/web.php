@@ -8,6 +8,10 @@ use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\MidtransCallbackController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\WorkerDashboardController;
+use App\Http\Controllers\WorkerSopController;
+use App\Http\Controllers\WorkerOnboardingController;
+use App\Http\Controllers\CustomerSopReportController;
+use App\Http\Controllers\SopMediaController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminWorkerController;
@@ -15,6 +19,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminBestController;
 use App\Http\Controllers\Admin\AdminManagementController;
 use App\Http\Controllers\Admin\AdminSecurityLogController;
+use App\Http\Controllers\Admin\AdminSopAuditController;
 
 // ==========================================
 // 1. NAVIGASI UTAMA (HOME & PRODUCT)
@@ -105,6 +110,12 @@ Route::middleware('auth:web')->group(function () {
 
     // Konfirmasi Pekerjaan Selesai oleh Majikan (Escrow Selesai -> Worker Siap Cairkan)
     Route::post('/transaksi/{idTransaksi}/selesaikan', [TransactionController::class, 'selesaikanPesanan'])->name('transaksi.selesaikan');
+
+    // Laporan Pekerjaan SOP, Konfirmasi & Re-work ("Ada yang Kurang") untuk Majikan
+    Route::get('/transaksi/riwayat-laporan', [CustomerSopReportController::class, 'history'])->name('transaksi.sop.history');
+    Route::get('/transaksi/{idTransaksi}/laporan-sop', [CustomerSopReportController::class, 'show'])->name('transaksi.sop.report');
+    Route::post('/transaksi/{idTransaksi}/sop/approve', [CustomerSopReportController::class, 'approve'])->name('transaksi.sop.approve');
+    Route::post('/transaksi/{idTransaksi}/sop/rework', [CustomerSopReportController::class, 'requestRework'])->name('transaksi.sop.rework');
     
     // Beri Rating & Review untuk Transaksi yang Sudah Selesai
     Route::post('/transaksi/{idTransaksi}/rating', [TransactionController::class, 'storeRating'])->name('transaksi.rating');
@@ -112,6 +123,9 @@ Route::middleware('auth:web')->group(function () {
     // Proses Cancel / Hapus Order
     Route::delete('/transaksi/cancel/{idTransaksi}', [TransactionController::class, 'cancel'])->name('transaksi.cancel');
 });
+
+// Media Bukti Kerja SOP Privat (Otorisasi ketat di SopMediaController: Majikan pemilik / ART pemilik / Admin)
+Route::get('/sop/evidence/{evidence}', [SopMediaController::class, 'show'])->name('sop.evidence.show');
 
 
 // ==========================================
@@ -122,10 +136,21 @@ Route::middleware('auth:worker')->prefix('worker')->name('worker.')->group(funct
     Route::get('/profile', [WorkerDashboardController::class, 'profile'])->name('profile');
     Route::post('/profile', [WorkerDashboardController::class, 'updateProfile'])->name('profile.update');
 
+    // 1b. Onboarding SOP (Kuis & Tanda Tangan Digital Kode Etik)
+    Route::get('/onboarding', [WorkerOnboardingController::class, 'show'])->name('onboarding');
+    Route::post('/onboarding', [WorkerOnboardingController::class, 'submit'])->name('onboarding.submit');
+
     // 2. Menu Transaksi Worker (5 Status & Suggest Transaksi Rekomendasi)
     Route::get('/transaksi', [WorkerDashboardController::class, 'transaksi'])->name('transaksi');
     Route::post('/transaksi/{idTransaksi}/status', [WorkerDashboardController::class, 'updateStatus'])->name('transaksi.status');
     Route::post('/transaksi/{idTransaksi}/cairkan', [WorkerDashboardController::class, 'cairkanDana'])->name('transaksi.cairkan');
+
+    // 2b. Panduan Wizard SOP Kerja (Check-in, Foto/Video Kamera Live, Checklist, Check-out)
+    Route::get('/transaksi/{idTransaksi}/sop', [WorkerSopController::class, 'wizard'])->name('sop.wizard');
+    Route::post('/transaksi/{idTransaksi}/sop/checkin', [WorkerSopController::class, 'checkIn'])->name('sop.checkin');
+    Route::post('/transaksi/{idTransaksi}/sop/evidence', [WorkerSopController::class, 'uploadEvidence'])->name('sop.evidence');
+    Route::post('/transaksi/{idTransaksi}/sop/checklist', [WorkerSopController::class, 'toggleChecklist'])->name('sop.checklist');
+    Route::post('/transaksi/{idTransaksi}/sop/checkout', [WorkerSopController::class, 'checkOut'])->name('sop.checkout');
 
     // 3. Menu Pendapatan Worker (Saldo Rekber & Rekap Upah)
     Route::get('/pendapatan', [WorkerDashboardController::class, 'pendapatan'])->name('pendapatan');
@@ -169,6 +194,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Monitoring Keamanan & Log Brute Force
         Route::get('/security-logs', [AdminSecurityLogController::class, 'index'])->name('security-logs.index');
+
+        // Audit Acak Kualitas SOP & Sanksi Bertingkat Mitra ART
+        Route::get('/sop-audits', [AdminSopAuditController::class, 'index'])->name('sop-audits.index');
+        Route::post('/sop-audits/{session}/audit', [AdminSopAuditController::class, 'storeAudit'])->name('sop-audits.store');
+        Route::post('/sop-audits/worker/{worker}/sanction', [AdminSopAuditController::class, 'storeSanction'])->name('sop-audits.sanction');
     });
 });
 

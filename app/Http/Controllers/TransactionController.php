@@ -8,6 +8,8 @@ use App\Models\Worker;
 use App\Models\Rating;
 use App\Models\PriceWorker;
 use App\Models\User;
+use App\Services\SopWorkflowService;
+use App\Services\WorkerAvailabilityService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -84,10 +86,10 @@ class TransactionController extends Controller
                   })
                   ->whereNull('alasan_cancel');
         } elseif ($statusFilter === 'status_bekerja') {
-            // Menampilkan transaksi yang menunggu bekerja dan sedang bekerja
+            // Menampilkan transaksi yang menunggu bekerja, sedang bekerja, menunggu konfirmasi SOP, atau revisi SOP
             $query->where('konfirmasi', 'Yes')
                   ->where(function ($q) {
-                      $q->whereIn('status_bekerja', ['Menunggu', 'Proses'])
+                      $q->whereIn('status_bekerja', ['Menunggu', 'Proses', 'Menunggu Konfirmasi', 'Revisi SOP'])
                         ->orWhereNull('status_bekerja');
                   })
                   ->where(function ($q) {
@@ -117,21 +119,44 @@ class TransactionController extends Controller
     /**
      * Menyimpan order baru dan melakukan looping tanggal kerja ke database
      */
-    public function storeOrder(Request $request, $workerId)
+    public function storeOrder(Request $request, SopWorkflowService $sopService, WorkerAvailabilityService $availabilityService, $workerId)
     {
         $request->validate([
-            'jumlah_qty'     => 'required|integer|min:1',
-            'tanggal_mulai'  => 'required|date',
-            'tipe_pekerjaan' => 'required|string',
-            'no_hp'          => 'nullable|string',
-            'alamat_pemesan' => 'nullable|string',
-            'kabupaten'      => 'nullable|string',
-            'provinsi'       => 'nullable|string',
+            'jumlah_qty'            => 'required|integer|min:1',
+            'tanggal_mulai'         => 'required|date|after_or_equal:today',
+            'tipe_pekerjaan'        => 'required|string',
+            'no_hp'                 => 'nullable|string',
+            'alamat_pemesan'        => 'nullable|string',
+            'kabupaten'             => 'nullable|string',
+            'provinsi'              => 'nullable|string',
+            'special_requests'      => 'nullable|string|max:1000',
+            'allow_area_photo'      => 'nullable|boolean',
+            'allow_valuables_photo' => 'nullable|boolean',
+        ], [
+            'tanggal_mulai.after_or_equal' => 'Tanggal mulai kerja minimal hari ini.',
         ]);
 
         $worker = Worker::findOrFail($workerId);
         if (strtoupper($worker->status_worker ?? '') !== 'AKTIF') {
             return back()->with('error', 'Mitra ART ini sedang tidak aktif dan tidak dapat menerima pesanan baru.');
+        }
+
+        // Validasi anti-double-booking di sisi server sebelum membuat transaksi
+        $qtyPreview = (int) $request->jumlah_qty;
+        $tipePreview = (string) $request->tipe_pekerjaan;
+        $pengaliPreview = (stripos(strtolower($tipePreview), 'mingguan') !== false) ? 7 : 1;
+        $startPreview = Carbon::parse($request->tanggal_mulai)->startOfDay();
+        $endPreview = (clone $startPreview)->addDays(($qtyPreview * $pengaliPreview) - 1);
+
+        $availability = $availabilityService->isWorkerAvailable(
+            (int) $worker->id,
+            $startPreview->format('Y-m-d'),
+            $endPreview->format('Y-m-d'),
+            $tipePreview
+        );
+
+        if (!$availability['available']) {
+            return back()->withInput()->with('error', $availability['reason']);
         }
         $user = Auth::guard('web')->user() ?? Auth::user();
         $tanggalTransaksi = Carbon::now();
@@ -169,8 +194,10 @@ class TransactionController extends Controller
         $tanggalSelesai = (clone $tanggalMulai)->addDays($totalHariLoop - 1);
 
         // Looping pembuatan row data sebanyak total hari kerja ke tabel transactions
+        $workDates = [];
         for ($i = 0; $i < $totalHariLoop; $i++) {
             $tanggalKerja = (clone $tanggalMulai)->addDays($i);
+            $workDates[] = $tanggalKerja->format('Y-m-d');
 
             Transaction::create([
                 'id_transaksi'         => $idTransaksi,
@@ -194,6 +221,20 @@ class TransactionController extends Controller
                 'rating'               => null,
             ]);
         }
+
+        // Inisialisasi sesi SOP per hari kerja beserta checklist standar & permintaan khusus Majikan
+        $sopService->initializeForOrder(
+            $idTransaksi,
+            (int) Auth::id(),
+            (int) $worker->id,
+            (string) $tipe,
+            $workDates,
+            [
+                'allow_area_photo' => $request->has('allow_area_photo') ? $request->boolean('allow_area_photo') : true,
+                'allow_valuables_photo' => $request->boolean('allow_valuables_photo'),
+                'special_requests' => $request->input('special_requests', ''),
+            ]
+        );
 
         return redirect()->route('transaksi.bayar.form', $idTransaksi)->with('success', 'Pemesanan berhasil dibuat! Silakan lakukan pembayaran untuk memproses pesanan.');
     }
@@ -409,7 +450,7 @@ class TransactionController extends Controller
     /**
      * Majikan mengonfirmasi bahwa pekerjaan telah selesai dilakukan (escrow selesai -> worker bisa cairkan dana)
      */
-    public function selesaikanPesanan($idTransaksi)
+    public function selesaikanPesanan(SopWorkflowService $sopService, $idTransaksi)
     {
         Transaction::where('id_transaksi', $idTransaksi)
             ->where('user_id', Auth::id())
@@ -417,6 +458,8 @@ class TransactionController extends Controller
                 'status_selesai' => 'Selesai',
                 'status_bekerja' => 'Selesai',
             ]);
+
+        $sopService->approveAllForTransaction($idTransaksi, 'customer');
 
         return redirect()->route('transaksi', ['status' => 'status_selesai'])
             ->with('success', "Pekerjaan untuk pesanan #{$idTransaksi} berhasil Anda konfirmasi SELESAI. Silakan berikan rating & ulasan untuk mitra ART Anda.");

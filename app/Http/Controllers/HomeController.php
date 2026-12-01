@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Worker;
 use App\Models\ContactMessage;
+use App\Services\LocationDistanceService;
+use App\Services\WorkerAvailabilityService;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index(Request $request, LocationDistanceService $distanceService, WorkerAvailabilityService $availabilityService)
     {
         // Hanya mengambil worker aktif yang sudah diset harga di tabel price_worker (harga > 0)
         $workers = Worker::with([
@@ -25,6 +27,11 @@ class HomeController extends Controller
             ->take(4)
             ->get();
 
+        $requesterLocation = $distanceService->resolveRequesterLocation($request);
+        $workers = $distanceService->attachToWorkers($workers, $requesterLocation, false);
+        $selectableLocations = $distanceService->selectableLocations();
+        $bookingSearch = $availabilityService->resolveBookingSearch($request);
+
         // Daftar area & sub-wilayah Jabodetabek untuk pencarian cepat di Beranda
         $jabodetabekAreas = WorkerController::jabodetabekAreas();
 
@@ -39,7 +46,7 @@ class HomeController extends Controller
             ->orderBy('provinsi')
             ->pluck('provinsi');
 
-        return view('home', compact('workers', 'provinsis', 'jabodetabekAreas'));
+        return view('home', compact('workers', 'provinsis', 'jabodetabekAreas', 'requesterLocation', 'selectableLocations', 'bookingSearch'));
     }
 
     public function contact()

@@ -36,6 +36,10 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3 flex-shrink-0">
+            <a href="{{ route('worker.onboarding') }}"
+               class="inline-flex items-center gap-2 text-sm font-semibold {{ $worker->sop_onboarding_passed ? 'text-white bg-white/15 hover:bg-white/25 border border-white/30' : 'text-amber-950 bg-amber-300 hover:bg-amber-400' }} px-5 py-3 rounded-full shadow-soft transition-colors">
+                <span>{{ $worker->sop_onboarding_passed ? '✓ SOP & Kode Etik' : 'Wajib: Onboarding SOP' }}</span>
+            </a>
             <a href="{{ route('worker.pendapatan') }}"
                class="inline-flex items-center gap-2 text-[15px] font-semibold text-ocean-800 bg-white hover:bg-ocean-50 px-5 py-3 rounded-full shadow-soft transition-colors">
                 <svg class="w-5 h-5 text-ocean-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -45,6 +49,20 @@
             </a>
         </div>
     </div>
+
+    @if(!$worker->sop_onboarding_passed)
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-soft">
+            <div class="space-y-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Syarat Menerima Pesanan</span>
+                <h2 class="font-display text-lg sm:text-xl font-bold text-ocean-900">Selesaikan Onboarding SOP &amp; Tanda Tangan Kode Etik</h2>
+                <p class="text-sm text-ink-muted">Jawab 5 soal kuis singkat SOP &amp; tandatangani Kode Etik digital agar Anda bisa menerima pesanan Majikan dan meningkatkan Level ART.</p>
+            </div>
+            <a href="{{ route('worker.onboarding') }}"
+               class="bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-xs flex-shrink-0 text-center">
+                Mulai Onboarding SOP &rarr;
+            </a>
+        </div>
+    @endif
 
     <!-- 4 KARTU RINGKASAN CEPAT MITRA -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
@@ -364,6 +382,14 @@
                                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-ocean-50 text-ocean-800 border border-ocean-200">
                                         Menunggu Jadwal Kerja
                                     </span>
+                                @elseif($trx->status_bekerja === 'Revisi SOP')
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">
+                                        Perlu Perbaikan (Re-work)
+                                    </span>
+                                @elseif($trx->status_bekerja === 'Menunggu Konfirmasi' || $trx->status_selesai === 'Menunggu Konfirmasi')
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+                                        Menunggu Konfirmasi Majikan
+                                    </span>
                                 @elseif($trx->status_bekerja === 'Proses' && ($trx->status_selesai !== 'Selesai'))
                                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-ocean-100 text-ocean-900 border border-ocean-300">
                                         Sedang Bekerja
@@ -428,21 +454,25 @@
                                             </div>
                                         @endif
                                     @elseif(empty($trx->status_bekerja) || $trx->status_bekerja === 'Menunggu')
-                                        <form action="{{ route('worker.transaksi.status', $trx->id_transaksi) }}" method="POST">
-                                            @csrf
-                                            <input type="hidden" name="action" value="mulai_kerja">
-                                            <button type="submit" class="bg-ocean-600 hover:bg-ocean-700 text-white font-semibold px-4 py-2 rounded-full text-xs transition-colors">
-                                                Mulai Bertugas
-                                            </button>
-                                        </form>
+                                        <a href="{{ route('worker.sop.wizard', ['idTransaksi' => $trx->id_transaksi, 'step' => 1]) }}"
+                                           class="inline-flex items-center bg-ocean-600 hover:bg-ocean-700 text-white font-semibold px-4 py-2 rounded-full text-xs transition-colors">
+                                            Panduan SOP &amp; Check-in
+                                        </a>
+                                    @elseif($trx->status_bekerja === 'Revisi SOP')
+                                        <a href="{{ route('worker.sop.wizard', $trx->id_transaksi) }}"
+                                           class="inline-flex items-center bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-xs transition-colors">
+                                            Perbaiki Item (Re-work)
+                                        </a>
+                                    @elseif($trx->status_bekerja === 'Menunggu Konfirmasi' || $trx->status_selesai === 'Menunggu Konfirmasi')
+                                        <a href="{{ route('worker.sop.wizard', $trx->id_transaksi) }}"
+                                           class="inline-flex items-center bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold px-4 py-2 rounded-full text-xs transition-colors">
+                                            Lihat Laporan Terkirim
+                                        </a>
                                     @elseif($trx->status_bekerja === 'Proses' && ($trx->status_selesai !== 'Selesai'))
-                                        <form action="{{ route('worker.transaksi.status', $trx->id_transaksi) }}" method="POST">
-                                            @csrf
-                                            <input type="hidden" name="action" value="selesai_kerja">
-                                            <button type="submit" class="bg-ocean-700 hover:bg-ocean-800 text-white font-semibold px-4 py-2 rounded-full text-xs transition-colors">
-                                                Tandai Selesai
-                                            </button>
-                                        </form>
+                                        <a href="{{ route('worker.sop.wizard', $trx->id_transaksi) }}"
+                                           class="inline-flex items-center bg-ocean-700 hover:bg-ocean-800 text-white font-semibold px-4 py-2 rounded-full text-xs transition-colors">
+                                            Lanjutkan SOP &amp; Check-out
+                                        </a>
                                     @elseif($trx->status_selesai === 'Selesai' && $trx->status_dana_terkirim !== 'Terkirim')
                                         @php
                                             $priceRow = $trx->worker && $trx->worker->prices ? $trx->worker->prices->filter(fn($p) => stripos($p->tipe_pekerjaan, trim($trx->tipe_pekerjaan)) !== false)->first() : null;

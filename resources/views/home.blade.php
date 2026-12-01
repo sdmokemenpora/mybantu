@@ -55,45 +55,63 @@
                         Temukan Mitra ART harian dan mingguan di wilayah <strong class="text-white font-semibold">Jakarta, Bogor, Depok, Tangerang, dan Bekasi</strong> yang terverifikasi KTP &amp; SKCK serta dilindungi sistem Rekening Bersama.
                     </p>
 
-                    <!-- Bar Pencarian Area Jabodetabek -->
+                    <!-- Bar Pencarian 2 Langkah: 1. Tanggal Kerja -> 2. Lokasi Anda -->
+                    @php
+                        $heroLocations = $selectableLocations ?? ['Jakarta Pusat', 'Jakarta Selatan', 'Jakarta Timur', 'Jakarta Barat', 'Jakarta Utara', 'Kota Depok', 'Kota Bogor', 'Kota Tangerang', 'Kota Tangerang Selatan', 'Kota Bekasi'];
+                        $defaultHeroDate = ($bookingSearch['tanggal_mulai'] ?? null) ?: date('Y-m-d', strtotime('+1 day'));
+                        $defaultHeroOrigin = $requesterLocation['label'] ?? '';
+                    @endphp
                     <form action="{{ route('product') }}" method="GET"
-                          class="bg-white rounded-3xl p-2.5 sm:p-3 max-w-2xl shadow-card border-2 border-ocean-200/70">
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                            <div class="relative flex-1">
-                                <label for="heroWilayah" class="sr-only">Pilih Area Jabodetabek</label>
-                                <div class="pointer-events-none absolute inset-y-0 left-0 pl-4 flex items-center text-ocean-600">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                </div>
-                                <select name="wilayah" id="heroWilayah"
-                                        class="w-full appearance-none bg-ocean-50/70 border border-ocean-200 hover:border-ocean-400 focus:bg-white focus:border-ocean-600 rounded-2xl pl-12 pr-10 py-3.5 text-[15px] font-medium text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 transition-colors">
-                                    <option value="">Semua Wilayah Jabodetabek</option>
-                                    @foreach($areas as $areaKey => $area)
-                                        <optgroup label="{{ $area['label'] }}">
-                                            <option value="{{ $areaKey }}">Semua {{ $area['label'] }}</option>
-                                            @foreach($area['subregions'] as $subKey => $sub)
-                                                <option value="{{ $subKey }}">{{ $sub['label'] }}</option>
-                                            @endforeach
-                                        </optgroup>
-                                    @endforeach
-                                </select>
-                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-ocean-600">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                                    </svg>
-                                </div>
+                          class="bg-white rounded-3xl p-3 sm:p-4 max-w-2xl shadow-card border-2 border-ocean-200/70 space-y-3">
+                        <input type="hidden" name="sort" value="nearest">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <!-- Langkah 1: Tanggal Kerja -->
+                            <div class="sm:col-span-4">
+                                <label for="heroTanggal" class="block text-[11px] font-semibold uppercase tracking-wider text-ocean-700 mb-1 px-1">1. Tanggal Kerja</label>
+                                <input type="date"
+                                       name="tanggal_mulai"
+                                       id="heroTanggal"
+                                       min="{{ date('Y-m-d') }}"
+                                       value="{{ $defaultHeroDate }}"
+                                       required
+                                       class="w-full bg-ocean-50/70 border border-ocean-200 hover:border-ocean-400 focus:bg-white focus:border-ocean-600 rounded-2xl px-3.5 py-3 text-sm font-semibold text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 transition-colors">
                             </div>
 
-                            <button type="submit"
-                                    class="inline-flex items-center justify-center gap-2 bg-ocean-600 hover:bg-ocean-700 text-white font-semibold text-[15px] px-7 py-3.5 rounded-2xl transition-colors whitespace-nowrap shadow-soft">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                                <span>Cari Mitra ART</span>
-                            </button>
+                            <!-- Tipe Layanan -->
+                            <div class="sm:col-span-3">
+                                <label for="heroTipe" class="block text-[11px] font-semibold uppercase tracking-wider text-ocean-700 mb-1 px-1">Paket</label>
+                                <select name="tipe_pekerjaan"
+                                        id="heroTipe"
+                                        class="w-full bg-ocean-50/70 border border-ocean-200 hover:border-ocean-400 focus:bg-white focus:border-ocean-600 rounded-2xl px-3 py-3 text-sm font-semibold text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 transition-colors">
+                                    <option value="Harian" {{ ($bookingSearch['tipe_pekerjaan'] ?? 'Harian') === 'Harian' ? 'selected' : '' }}>Harian</option>
+                                    <option value="Mingguan" {{ ($bookingSearch['tipe_pekerjaan'] ?? '') === 'Mingguan' ? 'selected' : '' }}>Mingguan</option>
+                                </select>
+                            </div>
+
+                            <!-- Langkah 2: Lokasi Anda -->
+                            <div class="sm:col-span-5">
+                                <label for="heroOrigin" class="block text-[11px] font-semibold uppercase tracking-wider text-ocean-700 mb-1 px-1">2. Lokasi Anda</label>
+                                <select name="origin"
+                                        id="heroOrigin"
+                                        required
+                                        class="w-full bg-ocean-50/70 border border-ocean-200 hover:border-ocean-400 focus:bg-white focus:border-ocean-600 rounded-2xl px-3.5 py-3 text-sm font-semibold text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 transition-colors">
+                                    <option value="">Pilih Area Anda...</option>
+                                    @foreach($heroLocations as $locName)
+                                        <option value="{{ $locName }}" {{ strcasecmp($defaultHeroOrigin, $locName) === 0 ? 'selected' : '' }}>
+                                            {{ $locName }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
+
+                        <button type="submit"
+                                class="w-full inline-flex items-center justify-center gap-2 bg-ocean-600 hover:bg-ocean-700 text-white font-semibold text-[15px] px-7 py-3.5 rounded-2xl transition-colors shadow-soft cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <span>Cari Mitra ART Tersedia &amp; Terdekat</span>
+                        </button>
                     </form>
 
                     <!-- Quick Area Chips Jabodetabek -->
